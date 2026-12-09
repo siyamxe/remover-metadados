@@ -1,8 +1,8 @@
 ---
 /**
- * HomePage, v5 Anthropic, original layout.
+ * HomePage, v5 editorial, original layout.
  * Split hero: large sans statement left, smaller editorial intro
- * right. The tool sits on the flat paper field under a 1px rule.
+ * right. The tool sits on the cool slate field under a 1px rule.
  * One large dark featured panel holds what goes out, what stays,
  * and where it stays. Then an editorial numbered HowTo, a ruled
  * comparison table of what each file type carries, a narrow serif
@@ -68,11 +68,11 @@ const table = tableCopy[locale];
 const fileTypeSection = home.aboutSections[3];
 
 const closingCopy: Record<Locale, { title: string; sub: string; btn: string }> = {
-  pt: { title: 'Limpe o próximo arquivo agora', sub: 'Grátis, sem cadastro, 3 arquivos por dia.', btn: 'Remover metadados' },
-  en: { title: 'Clean your next file now', sub: 'Free, no sign up, 3 files a day.', btn: 'Remove metadata' },
-  es: { title: 'Limpia tu próximo archivo ahora', sub: 'Gratis, sin registro, 3 archivos al día.', btn: 'Eliminar metadatos' },
-  fr: { title: 'Nettoyez votre prochain fichier maintenant', sub: 'Gratuit, sans inscription, 3 fichiers par jour.', btn: 'Supprimer les métadonnées' },
-  de: { title: 'Bereinigen Sie jetzt Ihre nächste Datei', sub: 'Kostenlos, ohne Anmeldung, 3 Dateien pro Tag.', btn: 'Metadaten entfernen' },
+  pt: { title: 'Limpe o próximo arquivo agora', sub: 'Grátis, sem cadastro.', btn: 'Remover metadados' },
+  en: { title: 'Clean your next file now', sub: 'Free, no sign up.', btn: 'Remove metadata' },
+  es: { title: 'Limpia tu próximo archivo ahora', sub: 'Gratis, sin registro.', btn: 'Eliminar metadatos' },
+  fr: { title: 'Nettoyez votre prochain fichier maintenant', sub: 'Gratuit, sans inscription.', btn: 'Supprimer les métadonnées' },
+  de: { title: 'Bereinigen Sie jetzt Ihre nächste Datei', sub: 'Kostenlos, ohne Anmeldung.', btn: 'Metadaten entfernen' },
 };
 const closing = closingCopy[locale];
 
@@ -95,16 +95,16 @@ const webAppJsonLd = {
     <section class="pt-16 lg:pt-24 pb-16 grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
       <div class="lg:col-span-7" data-reveal>
         <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-dim">{kickerCopy[locale]}</p>
-        <h1 class="font-sans font-bold text-[44px] leading-[48px] sm:text-[56px] sm:leading-[60px] lg:text-[64px] lg:leading-[70px] tracking-tight text-ink mt-5">{home.heroH1}</h1>
+        <h1 class="font-sans font-bold text-[44px] leading-[48px] sm:text-[56px] sm:leading-[60px] lg:text-[64px] lg:leading-[70px] tracking-tight text-ink mt-5">{home.heroH1.slice(0, home.heroH1.lastIndexOf(' '))} <span class="font-serif italic font-normal text-blue">{home.heroH1.slice(home.heroH1.lastIndexOf(' ') + 1)}</span></h1>
       </div>
       <div class="lg:col-span-5 lg:pt-24" data-reveal>
         <p class="font-serif text-[17px] leading-[26px] text-muted">{home.heroSub}</p>
         <p class="text-sm text-muted leading-relaxed mt-5">{home.aboutIntro[1]}</p>
-        <a href="#howto" class="inline-block mt-6 text-sm font-medium text-ink link-slide">{home.howtoTitle}</a>
+        <a href="#howto" class="inline-block mt-6 text-sm font-medium text-blue link-slide">{home.howtoTitle}</a>
       </div>
     </section>
 
-    <!-- The tool, on the flat paper field under a rule -->
+    <!-- The tool, on the cool slate field under a rule -->
     <section class="border-t border-hairline pt-12 pb-4" id="tool">
       <div class="flex flex-wrap items-baseline justify-between gap-3" data-reveal>
         <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-dim">{chrome.toolRemoveImage}</p>
@@ -116,15 +116,15 @@ const webAppJsonLd = {
     </section>
 
     <!-- Dark featured panel -->
-    <section class="mt-24 rounded-lg bg-ink text-oncta px-6 py-12 sm:px-12 sm:py-16" data-reveal>
-      <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a39a86]">{featured.label}</p>
+    <section class="feature-panel mt-24 rounded-lg px-6 py-12 sm:px-12 sm:py-16" data-reveal>
+      <p class="feature-muted text-[10px] font-semibold uppercase tracking-[0.14em]">{featured.label}</p>
       <h2 class="font-sans font-bold text-4xl sm:text-[52px] sm:leading-[52px] tracking-tight mt-4 max-w-2xl">{featured.title}</h2>
-      <p class="font-serif text-[17px] leading-[26px] text-[#d8d2c2] mt-5 max-w-xl">{featured.intro}</p>
+      <p class="feature-muted font-serif text-[17px] leading-[26px] mt-5 max-w-xl">{featured.intro}</p>
       <div class="grid sm:grid-cols-3 gap-x-16 gap-y-10 mt-12">
         {featured.cols.map((c) => (
           <div class="border-t border-white/20 pt-6">
             <h3 class="text-base font-semibold">{c[0]}</h3>
-            <p class="text-sm leading-relaxed text-[#d8d2c2] mt-2">{c[1]}</p>
+            <p class="feature-muted text-sm leading-relaxed mt-2">{c[1]}</p>
           </div>
         ))}
       </div>
@@ -188,7 +188,7 @@ const webAppJsonLd = {
         <h2 class="font-sans font-bold text-4xl sm:text-[52px] sm:leading-[52px] tracking-tight text-ink max-w-xl">{closing.title}</h2>
         <p class="font-serif text-[17px] leading-[26px] text-muted mt-4">{closing.sub}</p>
       </div>
-      <a href="#tool" class="btn-pill shrink-0">{closing.btn}<span class="btn-arrow" aria-hidden="true">→</span></a>
+      <a href="#tool" class="inline-flex btn-pill shrink-0">{closing.btn}<span class="btn-arrow" aria-hidden="true">→</span></a>
     </section>
   </div>
 </Layout>

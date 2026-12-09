@@ -1,6 +1,6 @@
 ---
 /**
- * ToolPage, v5 Anthropic: engineering-article composition.
+ * ToolPage, v5 editorial: engineering-article composition.
  * Category label, 52px bold sans display title, thin divider,
  * date-style meta line, serif lede, the tool on the flat paper
  * field, numbered HowTo, ruled Benefits, narrow serif About, FAQ.
@@ -48,11 +48,11 @@ const stepLabels: Record<Locale, [string, string, string, string]> = {
 };
 
 const metaCopy: Record<Locale, { free: string; browser: string; daily: string; why: string }> = {
-  pt: { free: 'Grátis', browser: 'No navegador', daily: '3 arquivos por dia', why: 'Por que escolher o Remover Metadados' },
-  en: { free: 'Free', browser: 'In your browser', daily: '3 files a day', why: 'Why choose Remove Metadata' },
-  es: { free: 'Gratis', browser: 'En tu navegador', daily: '3 archivos al día', why: 'Por qué elegir Remove Metadata' },
-  fr: { free: 'Gratuit', browser: 'Dans votre navigateur', daily: '3 fichiers par jour', why: 'Pourquoi choisir Remove Metadata' },
-  de: { free: 'Kostenlos', browser: 'Im Browser', daily: '3 Dateien pro Tag', why: 'Warum Remove Metadata wählen' },
+  pt: { free: 'Grátis', browser: 'No navegador', daily: 'Sem limite', why: 'Por que escolher o Remover Metadados' },
+  en: { free: 'Free', browser: 'In your browser', daily: 'Unlimited', why: 'Why choose Remove Metadata' },
+  es: { free: 'Gratis', browser: 'En tu navegador', daily: 'Sin límite', why: 'Por qué elegir Remove Metadata' },
+  fr: { free: 'Gratuit', browser: 'Dans votre navigateur', daily: 'Sans limite', why: 'Pourquoi choisir Remove Metadata' },
+  de: { free: 'Kostenlos', browser: 'Im Browser', daily: 'Ohne Limit', why: 'Warum Remove Metadata wählen' },
 };
 const meta = metaCopy[locale];
 ---

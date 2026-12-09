@@ -22,7 +22,7 @@ export const DE: LocaleContent = {
     faqHeading: 'Häufige Fragen',
     benefits: [
       { title: 'Privat von Anfang an', text: 'Nichts wird hochgeladen, alles läuft in Ihrem Browser.' },
-      { title: 'Keine Anmeldung, 3 kostenlose Dateien pro Tag', text: 'Kostenlos nutzbar, 3 Dateien pro Tag, ohne Anmeldung.' },
+      { title: 'Keine Anmeldung, unbegrenzte Dateien', text: 'Kostenlos nutzbar, ohne Limit, ohne Anmeldung.' },
       { title: 'Verlustfreie Bereinigung', text: 'Pixel und Seiten bleiben genau wie sie waren, nur die versteckten Felder gehen.' },
     ],
   },
@@ -39,7 +39,7 @@ export const DE: LocaleContent = {
     ],
     faqSub: 'Schnelle Antworten zum Entfernen von Metadaten mit diesem Tool.',
     faqItems: [
-      { q: 'Ist dieses Tool kostenlos?', a: 'Ja, völlig kostenlos, ohne Anmeldung: 3 Dateien pro Tag, immer in Ihrem Browser.' },
+      { q: 'Ist dieses Tool kostenlos?', a: 'Ja, völlig kostenlos, ohne Anmeldung, ohne Limit, immer in Ihrem Browser.' },
       { q: 'Werden meine Dateien auf einen Server hochgeladen?', a: 'Nein. Alles geschieht lokal in Ihrem Browser. Ihre Dateien verlassen Ihr Gerät nie, also gibt es nichts zu speichern, zu teilen oder zu verlieren.' },
       { q: 'Verliert ein Foto oder ein PDF durch das Entfernen von Metadaten an Qualität?', a: 'Nein. Die Bereinigung ist verlustfrei: Die Pixel des Fotos und die Seiten des PDF bleiben genau wie sie waren. Nur die versteckten Metadatenfelder werden entfernt.' },
       { q: 'Was wird aus einem Foto entfernt?', a: 'EXIF, XMP und IPTC Daten: Kamera und Objektivmodell, Datum und Uhrzeit, Fotoeinstellungen, Kommentare und PNG Textbausteine, dazu der GPS Standort. Das Bild selbst ändert sich überhaupt nicht.' },
@@ -77,7 +77,7 @@ export const DE: LocaleContent = {
     metaTitle: 'Tools · Metadaten Entfernen',
     metaDesc: 'Alle Tools von Metadaten Entfernen, kostenlos in Ihrem Browser: Metadaten aus Bildern und PDFs entfernen und die Metadaten jeder Datei ansehen. Keine Uploads, keine Anmeldung.',
     h1: 'Tools',
-    lede: 'Jedes Tool läuft in Ihrem Browser, ohne Uploads, ohne Anmeldung, 3 kostenlose Dateien pro Tag.',
+    lede: 'Jedes Tool läuft in Ihrem Browser, ohne Uploads, ohne Anmeldung, ohne Limit.',
     colImage: 'Bild',
     colDocs: 'Dokumente',
     labelRemoveImage: 'Metadaten aus Bild Entfernen',

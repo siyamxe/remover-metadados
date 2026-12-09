@@ -22,7 +22,7 @@ export const PT: LocaleContent = {
     faqHeading: 'Perguntas Frequentes',
     benefits: [
       { title: 'Privado por padrão', text: 'Nada é enviado, tudo roda no seu navegador.' },
-      { title: 'Sem cadastro, 3 arquivos grátis por dia', text: 'Grátis para usar, 3 arquivos por dia, sem cadastro.' },
+      { title: 'Sem cadastro, arquivos ilimitados', text: 'Grátis para usar, sem limite, sem cadastro.' },
       { title: 'Limpeza sem perdas', text: 'Pixels e páginas ficam exatamente como estavam, só os campos ocultos saem.' },
     ],
   },
@@ -39,7 +39,7 @@ export const PT: LocaleContent = {
     ],
     faqSub: 'Respostas rápidas sobre remover metadados com esta ferramenta.',
     faqItems: [
-      { q: 'A ferramenta é grátis?', a: 'Sim, totalmente grátis, sem cadastro: 3 arquivos por dia, sempre no seu navegador.' },
+      { q: 'A ferramenta é grátis?', a: 'Sim, totalmente grátis, sem cadastro, sem limite, sempre no seu navegador.' },
       { q: 'Meus arquivos são enviados para algum servidor?', a: 'Não. Tudo acontece localmente no seu navegador. Seus arquivos nunca saem do seu aparelho, então não há nada para guardar, compartilhar ou vazar.' },
       { q: 'Remover metadados reduz a qualidade da foto ou do PDF?', a: 'Não. A limpeza é sem perdas: os pixels da foto e as páginas do PDF ficam exatamente como estavam. Só os campos ocultos de metadados são removidos.' },
       { q: 'O que é removido de uma foto?', a: 'Dados EXIF, XMP e IPTC: modelo da câmera e da lente, data e hora, configurações da foto, comentários e blocos de texto do PNG, e a localização GPS. A imagem em si não muda em nada.' },
@@ -77,7 +77,7 @@ export const PT: LocaleContent = {
     metaTitle: 'Ferramentas · Remover Metadados',
     metaDesc: 'Todas as ferramentas do Remover Metadados, grátis no seu navegador: remover metadados de imagens e de PDFs, e ver os metadados de qualquer arquivo. Sem envios, sem cadastro.',
     h1: 'Ferramentas',
-    lede: 'Todas as ferramentas rodam no seu navegador, sem envios, sem cadastro, 3 arquivos grátis por dia.',
+    lede: 'Todas as ferramentas rodam no seu navegador, sem envios, sem cadastro, sem limite.',
     colImage: 'Imagem',
     colDocs: 'Documentos',
     labelRemoveImage: 'Remover Metadados de Imagem',

@@ -22,7 +22,7 @@ export const EN: LocaleContent = {
     faqHeading: 'Frequently Asked Questions',
     benefits: [
       { title: 'Private by design', text: 'Nothing is uploaded, everything runs in your browser.' },
-      { title: 'No sign up, 3 free files a day', text: 'Free to use, 3 files a day, no sign up.' },
+      { title: 'No sign up, unlimited files', text: 'Free to use, no limit, no sign up.' },
       { title: 'Lossless cleaning', text: 'Pixels and pages stay exactly as they were, only the hidden fields go.' },
     ],
   },
@@ -39,7 +39,7 @@ export const EN: LocaleContent = {
     ],
     faqSub: 'Quick answers about removing metadata with this tool.',
     faqItems: [
-      { q: 'Is this tool free?', a: 'Yes, completely free, no sign up: 3 files a day, always in your browser.' },
+      { q: 'Is this tool free?', a: 'Yes, completely free, no sign up, no limit, always in your browser.' },
       { q: 'Are my files uploaded to a server?', a: 'No. Everything happens locally in your browser. Your files never leave your device, so there is nothing to store, share or leak.' },
       { q: 'Does removing metadata lower the quality of a photo or a PDF?', a: 'No. Cleaning is lossless: the pixels of the photo and the pages of the PDF stay exactly as they were. Only the hidden metadata fields are removed.' },
       { q: 'What is removed from a photo?', a: 'EXIF, XMP and IPTC data: camera and lens model, date and time, photo settings, comments and PNG text chunks, and the GPS location. The image itself does not change at all.' },
@@ -77,7 +77,7 @@ export const EN: LocaleContent = {
     metaTitle: 'Tools · Remove Metadata',
     metaDesc: 'All the Remove Metadata tools, free in your browser: remove metadata from images and PDFs, and view the metadata of any file. No uploads, no sign up.',
     h1: 'Tools',
-    lede: 'Every tool runs in your browser, with no uploads, no sign up, 3 free files a day.',
+    lede: 'Every tool runs in your browser, with no uploads, no sign up, no limit.',
     colImage: 'Image',
     colDocs: 'Documents',
     labelRemoveImage: 'Remove Metadata from Image',

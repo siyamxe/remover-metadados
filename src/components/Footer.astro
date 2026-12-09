@@ -33,7 +33,7 @@ const langLinks = [
   { href: '/de/', label: 'Deutsch' },
 ];
 const colTitle = 'text-[10px] font-semibold uppercase tracking-[0.14em] text-dim mb-4';
-const linkCls = 'text-sm text-muted hover:text-ink transition-colors link-slide';
+const linkCls = 'text-sm text-blue hover:text-bluehi transition-colors link-slide';
 ---
 
 <footer class="border-t border-hairline mt-24">
@@ -41,8 +41,8 @@ const linkCls = 'text-sm text-muted hover:text-ink transition-colors link-slide'
     <div class="grid grid-cols-2 md:grid-cols-4 gap-10">
       <div class="col-span-2 md:col-span-1">
         <a href={L('/')} class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-lg bg-ink grid place-items-center shrink-0" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#faf7f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8V11c0 4.6-3 7.7-7 9.2C8 18.7 5 15.6 5 11V5.8L12 3Z"/><path d="m9 11.2 2.1 2.1L15.4 9"/></svg>
+          <span class="w-8 h-8 rounded-lg shield-tile grid place-items-center shrink-0" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8V11c0 4.6-3 7.7-7 9.2C8 18.7 5 15.6 5 11V5.8L12 3Z"/><path d="m9 11.2 2.1 2.1L15.4 9"/></svg>
           </span>
           <span class="whitespace-nowrap text-base font-bold tracking-tight text-ink">{chrome.brand}</span>
         </a>

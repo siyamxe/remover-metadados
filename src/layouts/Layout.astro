@@ -65,62 +65,165 @@ const GTM_ID = 'GTM-MN4R7SQD';
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#faf7f0" />
+    <meta id="themeColorMeta" name="theme-color" content="#f4f6f4" />
+    <script is:inline>
+      (function () {
+        /* Theme, applied before first paint so there is no flash of
+           the wrong mode. Light is always the default: the system
+           dark setting is never followed. Only a stored choice from
+           the header toggle can turn dark on. */
+        var dark = false;
+        try { dark = localStorage.getItem('mr-theme') === 'dark'; } catch (e) {}
+        if (dark) document.documentElement.classList.add('dark');
+        try {
+          var m = document.getElementById('themeColorMeta');
+          if (m) m.setAttribute('content', dark ? '#0a0a0a' : '#f4f6f4');
+        } catch (e) {}
+      })();
+    </script>
     <slot name="head" />
     <style is:global>
+      /* v5f colour system, black and luxury blue. Editorial layout
+         only; no copied colours remain. Light: cool canvas
+         #f4f6f4, slate navy ink #101828, primary black #000000,
+         luxury blue sapphire #0b2a6b, highlights #1d4ed8 / #2563eb.
+         Dark: deep black canvas #0a0a0a, surface #171717,
+         primary white #ffffff, luxury blue brightened for contrast
+         to #3b82f6 / #60a5fa (same sapphire family, never purple).
+         No violet, no purple, no iris, no forest green, no clay,
+         no warm paper. */
       :root {
-        --canvas: 250 247 240;
-        --surface: 245 241 232;
-        --card: 255 253 248;
-        --ink: 17 17 17;
-        --muted: 97 91 77;
-        --dim: 138 130 113;
-        --border: 213 203 178;
-        --hairline: 230 221 201;
-        --strong: 184 171 140;
-        --cta: 17 17 17;
-        --oncta: 250 247 240;
-        --paper: #faf7f0;
-        --paper-deep: #f5f1e8;
-        --line: #e6ddc9;
-        --line-strong: #d5cbb2;
+        --canvas: 244 246 244;
+        --surface: 238 239 238;
+        --card: 255 255 255;
+        --ink: 16 24 40;
+        --muted: 71 84 103;
+        --dim: 102 112 133;
+        --border: 208 213 221;
+        --hairline: 234 236 234;
+        --strong: 152 162 179;
+        --cta: 0 0 0;
+        --cta-hover: 17 17 17;
+        --oncta: 255 255 255;
+        --accent: 11 42 107;
+        --blue: 11 42 107;
+        --blue-hi: 29 78 216;
+        --blue-bright: 37 99 235;
+        --blue-tile: 11 42 107;
+        --mint: 29 78 216;
+        --success: 11 42 107;
+        --successbg: 238 243 251;
+        --success-border: 195 212 242;
+        --feature: 0 0 0;
+        --feature-ink: 244 246 244;
+        --feature-muted: 208 213 221;
+        --feature-border: 51 51 51;
+        --warn-bg: 255 241 242;
+        --warn-border: 245 198 198;
+        --warn-ink: 159 18 57;
+        --note-bg: 244 246 244;
+        --note-border: 208 213 221;
+        --note-ink: 16 24 40;
+        --paper: #f4f6f4;
+        --paper-deep: #e8eae8;
+        --line: #d0d5d0;
+        --line-strong: #98a2b3;
+        --accent-hex: #0b2a6b;
+        --blue-hex: #0b2a6b;
+        --blue-hi-hex: #1d4ed8;
+        --blue-bright-hex: #2563eb;
+        --mint-hex: #1d4ed8;
         color-scheme: light;
+      }
+      .dark {
+        --canvas: 10 10 10;
+        --surface: 23 23 23;
+        --card: 23 23 23;
+        --ink: 245 245 245;
+        --muted: 163 163 163;
+        --dim: 130 130 130;
+        --border: 38 38 38;
+        --hairline: 38 38 38;
+        --strong: 82 82 82;
+        --cta: 255 255 255;
+        --cta-hover: 229 229 229;
+        --oncta: 10 10 10;
+        --accent: 96 165 250;
+        --blue: 96 165 250;
+        --blue-hi: 59 130 246;
+        --blue-bright: 147 197 253;
+        --blue-tile: 29 78 216;
+        --mint: 59 130 246;
+        --success: 96 165 250;
+        --successbg: 15 31 61;
+        --success-border: 29 78 216;
+        --feature: 0 0 0;
+        --feature-ink: 245 245 245;
+        --feature-muted: 163 163 163;
+        --feature-border: 51 51 51;
+        --warn-bg: 42 18 20;
+        --warn-border: 91 35 38;
+        --warn-ink: 253 164 175;
+        --note-bg: 23 23 23;
+        --note-border: 64 64 64;
+        --note-ink: 245 245 245;
+        --paper: #0a0a0a;
+        --paper-deep: #000000;
+        --line: #262626;
+        --line-strong: #525252;
+        --accent-hex: #60a5fa;
+        --blue-hex: #60a5fa;
+        --blue-hi-hex: #3b82f6;
+        --blue-bright-hex: #93c5fd;
+        --mint-hex: #3b82f6;
+        color-scheme: dark;
       }
       html { scroll-behavior: smooth; }
       body { background: var(--paper); }
       h1, h2, h3 { letter-spacing: -0.01em; }
-      :focus-visible { outline: 2px solid #111111; outline-offset: 3px; border-radius: 2px; }
+      :focus-visible { outline: 2px solid var(--accent-hex); outline-offset: 3px; border-radius: 2px; }
 
-      /* Anthropic v5 shared pieces: dark pill button with sliding
+      /* Editorial v5 shared pieces: black pill button with sliding
          arrow, underline-slide secondary, ruled links. */
       .btn-pill {
-        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-        border-radius: 9999px; padding: 0.75rem 1.5rem;
-        background: #111111; color: #faf7f0;
+        align-items: center; justify-content: center; gap: 0.5rem;
+        border-radius: 9999px; padding: 0.75rem 1.5rem; white-space: nowrap;
+        background: rgb(var(--cta) / 1); color: rgb(var(--oncta) / 1);
         font-size: 0.875rem; font-weight: 600; line-height: 1;
         transition: transform 0.25s ease, background-color 0.25s ease;
       }
-      .btn-pill:hover { transform: translateY(-2px) scale(1.02); background: #2b2b2b; }
+      .btn-pill:hover { transform: translateY(-2px) scale(1.02); background: rgb(var(--cta-hover) / 1); }
       .btn-pill:active { transform: translateY(0) scale(1); }
       .btn-pill:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
       .btn-pill .btn-arrow { display: inline-block; transition: transform 0.25s ease; }
       .btn-pill:hover .btn-arrow { transform: translateX(4px); }
       .btn-ghost {
-        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        align-items: center; justify-content: center; gap: 0.5rem;
         border-radius: 9999px; padding: 0.625rem 1.25rem;
-        border: 1px solid var(--line-strong); background: transparent; color: #111111;
+        border: 1px solid var(--line-strong); background: transparent; color: rgb(var(--ink) / 1);
         font-size: 0.875rem; font-weight: 500; line-height: 1;
         transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
       }
-      .btn-ghost:hover { border-color: #111111; background: #fffdf8; transform: translateY(-1px); }
+      .btn-ghost:hover { border-color: rgb(var(--ink) / 1); background: rgb(var(--surface) / 1); transform: translateY(-1px); }
       .link-slide {
         background-image: linear-gradient(currentColor, currentColor);
         background-size: 0% 1px; background-repeat: no-repeat; background-position: 0 100%;
         transition: background-size 0.3s ease; padding-bottom: 2px;
       }
       .link-slide:hover { background-size: 100% 1px; }
-      a.u-link { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #b8ab8c; }
-      a.u-link:hover { text-decoration-color: #111111; }
+      a.u-link { color: rgb(var(--blue) / 1); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgb(var(--blue) / 0.45); }
+      a.u-link:hover { text-decoration-color: rgb(var(--blue) / 1); }
+      .link-blue { color: rgb(var(--blue) / 1); }
+      .link-blue:hover { color: rgb(var(--blue-hi) / 1); }
+      /* Brand shield tile: black tile in the favicon, blue tile on the page. */
+      .shield-tile { background: rgb(var(--blue-tile) / 1); color: #ffffff; }
+
+      /* Black featured panel, dark in both modes. */
+      .feature-panel { background: rgb(var(--feature) / 1); color: rgb(var(--feature-ink) / 1); border: 1px solid rgb(var(--feature-border) / 1); }
+      .feature-panel .feature-muted { color: rgb(var(--feature-muted) / 1); }
+      /* Warning and note boxes, readable in both modes. */
+      .warn-box { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-ink); }
+      .note-box { background: var(--note-bg); border-color: var(--note-border); color: var(--note-ink); }
 
       /* Calm fade-up on scroll, staggered 80ms by --d. */
       [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s ease; transition-delay: var(--d, 0ms); }
@@ -134,15 +237,15 @@ const GTM_ID = 'GTM-MN4R7SQD';
       @media (pointer: fine) {
         html.cursor-on #mr-cursor-dot, html.cursor-on #mr-cursor-ring {
           display: block; position: fixed; top: 0; left: 0; z-index: 9999;
-          pointer-events: none; border-radius: 9999px; mix-blend-mode: difference;
+          pointer-events: none; border-radius: 9999px;
         }
-        html.cursor-on #mr-cursor-dot { width: 6px; height: 6px; background: #faf7f0; transform: translate(-50%, -50%); }
+        html.cursor-on #mr-cursor-dot { width: 6px; height: 6px; background: #ffffff; mix-blend-mode: difference; transform: translate(-50%, -50%); }
         html.cursor-on #mr-cursor-ring {
-          width: 32px; height: 32px; border: 1px solid rgba(250, 247, 240, 0.9);
+          width: 32px; height: 32px; border: 1.5px solid var(--blue-hex);
           transform: translate(-50%, -50%);
-          transition: width 0.25s ease, height 0.25s ease, opacity 0.25s ease;
+          transition: width 0.25s ease, height 0.25s ease, opacity 0.25s ease, background-color 0.25s ease;
         }
-        html.cursor-on #mr-cursor-ring.is-hover { width: 56px; height: 56px; }
+        html.cursor-on #mr-cursor-ring.is-hover { width: 56px; height: 56px; background: rgb(var(--blue) / 0.08); }
         html.cursor-on, html.cursor-on a, html.cursor-on button, html.cursor-on [role="button"],
         html.cursor-on input, html.cursor-on select, html.cursor-on textarea,
         html.cursor-on summary, html.cursor-on label { cursor: none; }
@@ -169,7 +272,8 @@ const GTM_ID = 'GTM-MN4R7SQD';
     <script is:inline>
       (function () {
         /* Fade-up on scroll, staggered 80ms within each group. */
-        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function mq(q) { try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch (e) { return false; } }
+        var reduce = mq('(prefers-reduced-motion: reduce)');
         var items = document.querySelectorAll('[data-reveal]');
         if (reduce || !('IntersectionObserver' in window)) {
           items.forEach(function (el) { el.classList.add('is-visible'); });
@@ -191,7 +295,7 @@ const GTM_ID = 'GTM-MN4R7SQD';
         /* Custom cursor: dot follows instantly, ring lerps behind.
            Disabled on touch and reduced motion. pointer-events none
            on both nodes, so clicks and selection pass through. */
-        var fine = window.matchMedia('(pointer: fine)').matches;
+        var fine = mq('(pointer: fine)');
         if (!fine || reduce) return;
         var dot = document.getElementById('mr-cursor-dot');
         var ring = document.getElementById('mr-cursor-ring');

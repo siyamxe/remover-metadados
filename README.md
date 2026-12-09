@@ -20,13 +20,12 @@ time of this build; `site` in `astro.config.mjs` already points there)
 - The tool itself is vanilla client side JS in
   `src/components/MetadataTool.astro`, plus `pdf-lib` for PDF cleaning.
   No server, no upload, ever.
-- Dark mode via Tailwind's `class` strategy + a pre-paint inline script.
-  Dark first, light mode is warm cream #f5f1ea, see DESIGN.md.
-  Teal #0f9aa8 is the primary CTA, yellow only for the wordmark and
-  badges, pink scarce, red only for GPS/C2PA warnings.
+- Theme via Tailwind's `class` strategy + a pre-paint inline script.
+  Light mode is the default, see DESIGN.md. Black #000000 is
+  the primary CTA in light mode, white #ffffff in dark mode.
 - GTM container `GTM-MN4R7SQD` in `src/layouts/Layout.astro`, same
   container as Resize PNG, so GA4 works when deployed.
-- Free limit: 3 free files a day, no sign up, in every locale.
+- Free and unlimited: no daily limit, no sign up, in every locale.
 
 ## Commands
 
@@ -62,10 +61,8 @@ Content pages (Guide, FAQ, About, Formats, Contact, Privacy, Terms)
 are Phase 2 and are not in this repo yet. Privacy and Terms appear in
 the footer only as plain text marked as coming soon.
 
-V2 rebuild: the chrome and page sections are a hybrid of Metadata2Go
-(page skeleton and section order) and AI Metadata Cleaner (tool
-workspace flow and warm cream light mode), dark first with teal
-#0f9aa8 as the primary CTA. See DESIGN.md.
+v5e: black monochrome colour system, light mode default, unlimited free use.
+See DESIGN.md.
 
 ## Deploy
 

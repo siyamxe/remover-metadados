@@ -22,7 +22,7 @@ export const FR: LocaleContent = {
     faqHeading: 'Questions Fréquentes',
     benefits: [
       { title: 'Privé par conception', text: 'Rien n’est envoyé, tout fonctionne dans votre navigateur.' },
-      { title: 'Sans inscription, 3 fichiers gratuits par jour', text: 'Gratuit, 3 fichiers par jour, sans inscription.' },
+      { title: 'Sans inscription, fichiers illimités', text: 'Gratuit, sans limite, sans inscription.' },
       { title: 'Nettoyage sans perte', text: 'Les pixels et les pages restent exactement comme avant, seuls les champs cachés partent.' },
     ],
   },
@@ -39,7 +39,7 @@ export const FR: LocaleContent = {
     ],
     faqSub: 'Réponses rapides sur la suppression des métadonnées avec cet outil.',
     faqItems: [
-      { q: 'Cet outil est gratuit ?', a: 'Oui, entièrement gratuit, sans inscription: 3 fichiers par jour, toujours dans votre navigateur.' },
+      { q: 'Cet outil est gratuit ?', a: 'Oui, entièrement gratuit, sans inscription, sans limite, toujours dans votre navigateur.' },
       { q: 'Mes fichiers sont envoyés vers un serveur ?', a: 'Non. Tout se passe localement dans votre navigateur. Vos fichiers ne quittent jamais votre appareil, il n’y a donc rien à enregistrer, à partager ou à divulguer.' },
       { q: 'Supprimer les métadonnées réduit la qualité d’une photo ou d’un PDF ?', a: 'Non. Le nettoyage est sans perte : les pixels de la photo et les pages du PDF restent exactement comme avant. Seuls les champs cachés de métadonnées sont supprimés.' },
       { q: 'Quelles métadonnées sont supprimées d’une photo ?', a: 'Les données EXIF, XMP et IPTC : modèle d’appareil photo et d’objectif, date et heure, réglages de la photo, commentaires et blocs de texte PNG, ainsi que la position GPS. L’image ne change en rien.' },
@@ -77,7 +77,7 @@ export const FR: LocaleContent = {
     metaTitle: 'Outils · Supprimer les Métadonnées',
     metaDesc: 'Tous les outils de Supprimer les Métadonnées, gratuits dans votre navigateur : supprimer les métadonnées des images et des PDF, et voir les métadonnées de n’importe quel fichier. Aucun envoi, aucune inscription.',
     h1: 'Outils',
-    lede: 'Chaque outil fonctionne dans votre navigateur, sans envoi, sans inscription, 3 fichiers gratuits par jour.',
+    lede: 'Chaque outil fonctionne dans votre navigateur, sans envoi, sans inscription, sans limite.',
     colImage: 'Image',
     colDocs: 'Documents',
     labelRemoveImage: 'Supprimer les Métadonnées d’Image',

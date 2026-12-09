@@ -117,7 +117,7 @@ export const EN_CHROME: ChromeContent = {
   faqHeading: 'Frequently Asked Questions',
   benefits: [
     { title: 'Private by design', text: 'Nothing is uploaded, everything runs in your browser.' },
-    { title: 'No sign up, 3 free files a day', text: 'Free to use, 3 files a day, no sign up.' },
+    { title: 'No sign up, unlimited files', text: 'Free to use, no limit, no sign up.' },
     { title: 'Lossless cleaning', text: 'Pixels and pages stay exactly as they were, only the hidden fields go.' },
   ],
 };

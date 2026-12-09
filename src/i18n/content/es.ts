@@ -22,7 +22,7 @@ export const ES: LocaleContent = {
     faqHeading: 'Preguntas Frecuentes',
     benefits: [
       { title: 'Privado por diseño', text: 'Nada se sube, todo funciona en tu navegador.' },
-      { title: 'Sin registro, 3 archivos gratis al día', text: 'Gratis, 3 archivos al día, sin registro.' },
+      { title: 'Sin registro, archivos ilimitados', text: 'Gratis, sin límite, sin registro.' },
       { title: 'Limpieza sin pérdidas', text: 'Los píxeles y las páginas quedan exactamente como estaban, solo se van los campos ocultos.' },
     ],
   },
@@ -39,7 +39,7 @@ export const ES: LocaleContent = {
     ],
     faqSub: 'Respuestas rápidas sobre eliminar metadatos con esta herramienta.',
     faqItems: [
-      { q: '¿La herramienta es gratis?', a: 'Sí, totalmente gratis, sin registro: 3 archivos al día, siempre en tu navegador.' },
+      { q: '¿La herramienta es gratis?', a: 'Sí, totalmente gratis, sin registro, sin límite, siempre en tu navegador.' },
       { q: '¿Mis archivos se suben a algún servidor?', a: 'No. Todo ocurre localmente en tu navegador. Tus archivos nunca salen de tu dispositivo, así que no hay nada que guardar, compartir o filtrar.' },
       { q: '¿Eliminar metadatos baja la calidad de la foto o del PDF?', a: 'No. La limpieza es sin pérdidas: los píxeles de la foto y las páginas del PDF quedan exactamente como estaban. Solo se eliminan los campos ocultos de metadatos.' },
       { q: '¿Qué se elimina de una foto?', a: 'Datos EXIF, XMP e IPTC: modelo de cámara y de lente, fecha y hora, ajustes de la foto, comentarios y bloques de texto del PNG, y la ubicación GPS. La imagen en sí no cambia en nada.' },
@@ -77,7 +77,7 @@ export const ES: LocaleContent = {
     metaTitle: 'Herramientas · Eliminar Metadatos',
     metaDesc: 'Todas las herramientas de Eliminar Metadatos, gratis en tu navegador: eliminar metadatos de imágenes y de PDF, y ver los metadatos de cualquier archivo. Sin subidas, sin registro.',
     h1: 'Herramientas',
-    lede: 'Todas las herramientas funcionan en tu navegador, sin subidas, sin registro, 3 archivos gratis al día.',
+    lede: 'Todas las herramientas funcionan en tu navegador, sin subidas, sin registro, sin límite.',
     colImage: 'Imagen',
     colDocs: 'Documentos',
     labelRemoveImage: 'Eliminar Metadatos de Imagen',

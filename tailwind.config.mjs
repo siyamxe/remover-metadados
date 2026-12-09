@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 export default {
+  darkMode: 'class',
   content: ['./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}'],
   theme: {
     extend: {
@@ -20,9 +21,16 @@ export default {
         strong: v('strong'),
         cta: v('cta'),
         oncta: v('oncta'),
-        accent: '#111111',
-        success: '#2e6b3c',
-        successbg: '#eef3ea',
+        accent: v('accent'),
+        blue: v('blue'),
+        bluehi: v('blue-hi'),
+        bluebright: v('blue-bright'),
+        mint: v('mint'),
+        success: v('success'),
+        successbg: v('successbg'),
+        feature: v('feature'),
+        featureink: v('feature-ink'),
+        featuremuted: v('feature-muted'),
       },
     },
   },
