@@ -1,0 +1,44 @@
+---
+/**
+ * LegalPage: Privacy Policy and Terms of Use pages.
+ * Editorial composition matching the rest of the v5 site:
+ * kicker, 52px bold sans display title, thin divider, narrow
+ * serif intro, ruled sections with plain language copy.
+ */
+import Layout from '../layouts/Layout.astro';
+import { alternatesFor, localePath, type Locale } from '../i18n/dict';
+import type { LegalContent } from '../i18n/legal';
+
+interface Props {
+  locale: Locale;
+  path: string;
+  legal: LegalContent;
+}
+
+const { locale, path, legal } = Astro.props;
+---
+
+<Layout title={legal.metaTitle} description={legal.metaDesc} locale={locale} alternates={alternatesFor(path)}>
+  <div class="max-w-[76rem] mx-auto px-6 lg:px-16">
+    <section class="pt-16 lg:pt-24 pb-12" data-reveal>
+      <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-dim">{legal.kicker}</p>
+      <h1 class="font-sans font-bold text-[44px] leading-[48px] sm:text-[52px] sm:leading-[52px] tracking-tight text-ink mt-5 max-w-3xl">{legal.h1}</h1>
+      <p class="font-serif text-[17px] leading-[26px] text-muted mt-5 max-w-2xl">{legal.intro}</p>
+      <p class="text-xs text-dim mt-8 pt-5 border-t border-hairline">{legal.updated}</p>
+    </section>
+
+    <div class="max-w-2xl pb-24">
+      {legal.sections.map((s) => (
+        <section class="border-t border-hairline py-10" data-reveal>
+          <h2 class="font-sans font-bold text-[25px] leading-[32px] tracking-tight text-ink">{s.h}</h2>
+          {s.paras.map((p) => (
+            <p class="font-serif text-[17px] leading-[26px] text-muted mt-4">{p}</p>
+          ))}
+        </section>
+      ))}
+      <div class="border-t border-hairline pt-10">
+        <a href={localePath(locale, '/tools')} class="btn-pill">{legal.backLabel}<span class="btn-arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</Layout>

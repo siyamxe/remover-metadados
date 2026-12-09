@@ -16,7 +16,7 @@ interface Props {
   locale: Locale;
   path: string;
   tool: ToolContent;
-  variant: 'remove' | 'view' | 'pdf';
+  variant: 'remove' | 'view' | 'pdf' | 'edit';
 }
 const { locale, path, tool, variant } = Astro.props;
 const chrome = getContent(locale)!.chrome;
@@ -30,7 +30,13 @@ const jsonLd = {
   description: tool.schemaDesc,
 };
 
-const startCopy: Record<Locale, string> = {
+const startCopy: Record<Locale, string> = variant === 'edit' ? {
+  pt: 'Clique em salvar e baixe o arquivo atualizado.',
+  en: 'Press save and download the updated file.',
+  es: 'Pulsa guardar y descarga el archivo actualizado.',
+  fr: 'Appuyez sur enregistrer et téléchargez le fichier mis à jour.',
+  de: 'Klicken Sie auf Speichern und laden Sie die aktualisierte Datei herunter.',
+} : {
   pt: 'Clique em limpar e deixe a ferramenta remover os metadados.',
   en: 'Press clean and let the tool strip the metadata.',
   es: 'Pulsa limpiar y deja que la herramienta elimine los metadatos.',
@@ -39,7 +45,13 @@ const startCopy: Record<Locale, string> = {
 };
 const howtoSteps4 = [tool.howtoSteps[0], tool.howtoSteps[1], startCopy[locale], tool.howtoSteps[2]];
 
-const stepLabels: Record<Locale, [string, string, string, string]> = {
+const stepLabels: Record<Locale, [string, string, string, string]> = variant === 'edit' ? {
+  pt: ['Enviar', 'Ver', 'Editar', 'Baixar'],
+  en: ['Upload', 'Review', 'Edit', 'Download'],
+  es: ['Subir', 'Revisar', 'Editar', 'Descargar'],
+  fr: ['Envoyer', 'Vérifier', 'Modifier', 'Télécharger'],
+  de: ['Hochladen', 'Prüfen', 'Bearbeiten', 'Laden'],
+} : {
   pt: ['Enviar', 'Ver', 'Limpar', 'Baixar'],
   en: ['Upload', 'Review', 'Clean', 'Download'],
   es: ['Subir', 'Revisar', 'Limpiar', 'Descargar'],

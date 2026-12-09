@@ -13,12 +13,17 @@ export const HTML_LANG: Record<Locale, string> = { en: "en", pt: "pt-BR", es: "e
 export const OG_LOCALE: Record<Locale, string> = { en: "en_US", pt: "pt_BR", es: "es_ES", fr: "fr_FR", de: "de_DE" };
 
 /** The page types that exist in every locale in Phase 1. */
-export const LOCALIZED_PATHS = ["/", "/tools", "/tools/remove-image-metadata", "/tools/remove-pdf-metadata", "/tools/view-metadata"];
+export const LOCALIZED_PATHS = ["/", "/tools", "/tools/remove-image-metadata", "/tools/remove-pdf-metadata", "/tools/view-metadata", "/tools/edit-metadata", "/privacy", "/terms"];
 
 export function localePath(locale: Locale, path: string): string {
-  if (path === "/") return locale === "pt" ? "/" : "/" + locale + "/";
-  const clean = path.endsWith("/") ? path : path + "/";
-  return locale === "pt" ? clean : "/" + locale + clean;
+  // Keep a #fragment intact: a trailing slash after the fragment
+  // would make the browser look for id="howto/" instead of id="howto".
+  const hashAt = path.indexOf('#');
+  const base = hashAt === -1 ? path : path.slice(0, hashAt);
+  const hash = hashAt === -1 ? '' : path.slice(hashAt);
+  if (base === '/') return (locale === 'pt' ? '/' : '/' + locale + '/') + hash;
+  const clean = base.endsWith('/') ? base : base + '/';
+  return (locale === 'pt' ? clean : '/' + locale + clean) + hash;
 }
 
 /** Map of locale -> URL path for the same page, for hreflang and the picker. */

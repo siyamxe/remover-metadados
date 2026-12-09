@@ -1,0 +1,9 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { getLegal } from '../i18n/legal';
+
+const locale = 'pt' as const;
+const legal = getLegal(locale).terms;
+---
+
+<LegalPage locale={locale} path="/terms" legal={legal} />

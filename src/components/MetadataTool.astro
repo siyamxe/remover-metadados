@@ -1,18 +1,24 @@
 ---
 /**
- * MetadataTool: view or remove metadata, fully client side.
- * v5f editorial skin, engine unchanged from v4p. One flow only:
+ * MetadataTool: view, remove or edit metadata, fully client side.
+ * v5h editorial skin, engine unchanged from v4p. One flow only:
  * drop a file, see what is inside, press one Process button,
  * watch the staged progress bar and step checklist, download
  * the clean file. No presets, no format picker, no filename
  * customiser, no share or feedback. Per field toggles, preserve
  * quality, backup JSON. Flat paper dropzone, what is in your
- * file panel, success box. Colours are black and luxury blue,
+ * file panel, success box. Colours are black and light blue #0B4FE3,
  * not a copy of any other site.
  * Image mode: byte level JPEG / PNG / WebP cleaning, no canvas
  * redraw, so pixels and quality are untouched. PDF mode: pdf-lib
  * info dict plus XMP stream removal. View mode: report only,
- * plus a link to the remover. Files never leave the device.
+ * plus a link to the remover. Edit mode: change values in place,
+ * PDF Info dict via pdf-lib (Title, Author, Subject, Keywords,
+ * Creator, Producer, dates, clearing a field deletes its key),
+ * JPEG EXIF ImageDescription with the COM comment kept in sync,
+ * PNG Description in any text chunk form with no duplicates, WebP
+ * EXIF description merged so other EXIF tags survive, VP8X
+ * inserted for simple WebP files. Files never leave the device.
  * Single file at a time, unlimited and free, no daily limit,
  * no size limit shown.
  */
@@ -20,7 +26,7 @@ import type { Locale } from '../i18n/dict';
 import { MR } from '../i18n/toolui';
 
 interface Props {
-  mode: 'image' | 'pdf' | 'view';
+  mode: 'image' | 'pdf' | 'view' | 'edit';
   locale?: Locale;
   removerHref?: string;
 }
@@ -32,9 +38,10 @@ const ACCEPT: Record<string, string> = {
   image: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
   pdf: 'application/pdf,.pdf',
   view: 'image/jpeg,image/png,image/webp,application/pdf,video/mp4,video/quicktime,.jpg,.jpeg,.png,.webp,.pdf,.mp4,.mov',
+  edit: 'image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf',
 };
 const accept = ACCEPT[mode];
-const formats = mode === 'pdf' ? s.fmtPdf : mode === 'view' ? s.fmtView : s.fmtImage;
+const formats = mode === 'pdf' ? s.fmtPdf : mode === 'view' ? s.fmtView : mode === 'edit' ? s.fmtEdit : s.fmtImage;
 const blueBtn = 'inline-flex btn-pill';
 const ghostBtn = 'inline-flex btn-ghost';
 const toggles = [
@@ -154,9 +161,21 @@ const toggles = [
       </label>
     )}
   </div>
+  <!-- Edit fields (edit mode only) -->
+  <div id="mrEditWrap" class="hidden mt-4 rounded-lg border border-hairline bg-card p-4 sm:p-5">
+    <h3 class="text-base font-semibold text-ink">{s.editTitle}</h3>
+    <p class="mt-1 text-sm text-muted">{s.editSub}</p>
+    <p id="mrEditNote" class="note-box hidden mt-3 text-sm border rounded-lg px-4 py-3"></p>
+    <p id="mrEditWebpNote" class="warn-box hidden mt-3 text-sm border rounded-lg px-4 py-3">{s.editNoteWebp}</p>
+    <div id="mrEditFields" class="mt-2"></div>
+    <p id="mrEditEmpty" class="hidden text-sm text-muted mt-3">{s.editEmpty}</p>
+  </div>
   <!-- Clean action -->
   <div id="mrCleanWrap" class="hidden mt-4">
-    {mode !== 'view' && (
+    {mode === 'edit' && (
+      <button id="mrSaveBtn" type="button" class={'w-full ' + blueBtn + ' py-3 text-base'}>{s.saveBtn}</button>
+    )}
+    {mode !== 'view' && mode !== 'edit' && (
       <button id="mrCleanBtn" type="button" class={'w-full ' + blueBtn + ' py-3 text-base'}>{s.cleanBtn}</button>
     )}
     {mode === 'view' && removerHref && (
@@ -167,7 +186,7 @@ const toggles = [
   <!-- Processing: animated bar + step checklist -->
   <div id="mrProgressWrap" class="hidden mt-4 rounded-lg border border-hairline bg-card p-4 sm:p-5" aria-live="polite">
     <div class="flex items-center justify-between gap-3">
-      <span class="text-sm font-semibold text-ink">{s.processing}</span>
+      <span class="text-sm font-semibold text-ink">{mode === 'edit' ? s.saving : s.processing}</span>
       <span id="mrProgressPct" class="font-mono text-sm font-semibold text-ink">0%</span>
     </div>
     <div class="mt-3 h-2 rounded-full bg-surface overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mrProgressBar">
@@ -176,7 +195,7 @@ const toggles = [
     <ol class="mt-4 space-y-2">
       <li data-step="0" class="mr-step flex items-center gap-3 text-sm text-muted"><span class="mr-step-dot">1</span><span>{s.stepRead}</span></li>
       <li data-step="1" class="mr-step flex items-center gap-3 text-sm text-muted"><span class="mr-step-dot">2</span><span>{s.stepFind}</span></li>
-      <li data-step="2" class="mr-step flex items-center gap-3 text-sm text-muted"><span class="mr-step-dot">3</span><span>{s.stepStrip}</span></li>
+      <li data-step="2" class="mr-step flex items-center gap-3 text-sm text-muted"><span class="mr-step-dot">3</span><span>{mode === 'edit' ? s.stepWrite : s.stepStrip}</span></li>
       <li data-step="3" class="mr-step flex items-center gap-3 text-sm text-muted"><span class="mr-step-dot">4</span><span>{s.stepVerify}</span></li>
       <li data-step="4" class="mr-step flex items-center gap-3 text-sm text-muted"><span class="mr-step-dot">5</span><span>{s.stepReady}</span></li>
     </ol>
@@ -561,6 +580,551 @@ const toggles = [
     chunks.forEach((c) => { out.set(c, p); p += c.length; });
     return out;
   }
+  /* EDIT WRITERS START: change metadata values in place, byte level.
+     JPEG: the EXIF ImageDescription tag 0x010E in the APP1 segment,
+     rebuilt so every other EXIF tag stays intact, and the COM
+     comment kept in sync with the same value. PNG: the Description
+     text chunk, any existing Description chunk in tEXt, zTXt or
+     iTXt form is dropped first so the key never duplicates, CRC32
+     recomputed. WebP: the EXIF chunk is merged, only tag 0x010E
+     changes and every other EXIF tag is preserved, and a VP8X chunk
+     is inserted when the file is a simple WebP without one, so
+     editing works for both shapes. PDF: pdf-lib Info dict, Title,
+     Author, Subject, Keywords, Creator, Producer, Creation and
+     Modification dates, clearing a field deletes its key, and the
+     stale XMP stream is dropped so it cannot contradict the new
+     values. Camera, GPS and other EXIF fields are never edited
+     here; only the photo description. */
+  const CRC_TABLE = (() => {
+    const table = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+  function utf8Bytes(str) { return new TextEncoder().encode(str); }
+  function utf8Decode(bytes) {
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+    catch (e) { return latin1(bytes, 0, bytes.length); }
+  }
+  /* TIFF edit: replace, add or remove the ImageDescription tag
+     0x010E in IFD0 of a TIFF blob, preserving every other entry,
+     every sub IFD (Exif, GPS, Interop) and the IFD chain. The TIFF
+     is rebuilt from its parsed entries, so value offsets are
+     recomputed and no other tag moves or is lost. */
+  const TIFF_TYPE_SIZE = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 13: 4 };
+  function editTiffDescription(tiff, desc) {
+    if (!tiff || tiff.length < 8) return null;
+    const little = tiff[0] === 0x49 && tiff[1] === 0x49;
+    const big = tiff[0] === 0x4d && tiff[1] === 0x4d;
+    if (!little && !big) return null;
+    const dv = new DataView(tiff.buffer, tiff.byteOffset, tiff.byteLength);
+    const r16 = (o) => dv.getUint16(o, little);
+    const r32 = (o) => dv.getUint32(o, little);
+    if (r16(2) !== 42) return null;
+    function parseIfd(off, depth) {
+      if (off < 0 || off + 2 > tiff.length || depth > 4) return null;
+      const count = r16(off);
+      if (off + 2 + count * 12 + 4 > tiff.length) return null;
+      const entries = [];
+      for (let i = 0; i < count; i++) {
+        const e = off + 2 + i * 12;
+        const tag = r16(e);
+        const type = r16(e + 2);
+        const cnt = r32(e + 4);
+        const size = (TIFF_TYPE_SIZE[type] || 1) * cnt;
+        let raw;
+        if (size <= 4) raw = tiff.slice(e + 8, e + 8 + size);
+        else {
+          const o = r32(e + 8);
+          if (o < 0 || o + size > tiff.length) return null;
+          raw = tiff.slice(o, o + size);
+        }
+        entries.push({ tag, type, count: cnt, raw });
+      }
+      let next = 0;
+      const nextOff = off + 2 + count * 12;
+      if (nextOff + 4 <= tiff.length) next = r32(nextOff);
+      return { entries, next };
+    }
+    function collect(off, depth) {
+      const ifd = parseIfd(off, depth);
+      if (!ifd) return null;
+      for (const en of ifd.entries) {
+        if ((en.tag === 0x8769 || en.tag === 0x8825 || en.tag === 0xa005) && en.type === 4 && en.count === 1 && en.raw.length === 4) {
+          const subOff = new DataView(en.raw.buffer, en.raw.byteOffset, en.raw.byteLength).getUint32(0, little);
+          const sub = collect(subOff, depth + 1);
+          if (sub) en.sub = sub;
+        }
+      }
+      if (ifd.next) {
+        const nxt = collect(ifd.next, depth + 1);
+        if (nxt) ifd.nextIfd = nxt;
+      }
+      return ifd;
+    }
+    const root = collect(r32(4), 0);
+    if (!root) return null;
+    const descBytes = desc ? utf8Bytes(desc) : null;
+    const idx = root.entries.findIndex((en) => en.tag === 0x010e);
+    if (descBytes) {
+      const raw = new Uint8Array(descBytes.length + 1);
+      raw.set(descBytes, 0);
+      raw[descBytes.length] = 0;
+      const entry = { tag: 0x010e, type: 2, count: raw.length, raw };
+      if (idx >= 0) root.entries[idx] = entry;
+      else root.entries.push(entry);
+    } else if (idx >= 0) {
+      root.entries.splice(idx, 1);
+    }
+    const out = [];
+    const push = (...bs) => { for (const b of bs) out.push(b & 0xff); };
+    const w16 = (v) => { if (little) push(v & 0xff, (v >> 8) & 0xff); else push((v >> 8) & 0xff, v & 0xff); };
+    const w32 = (v) => {
+      if (little) push(v & 0xff, (v >> 8) & 0xff, (v >> 16) & 0xff, (v >> 24) & 0xff);
+      else push((v >> 24) & 0xff, (v >> 16) & 0xff, (v >> 8) & 0xff, v & 0xff);
+    };
+    const align2 = () => { if (out.length % 2) push(0); };
+    const patch32 = (pos, v) => {
+      if (little) { out[pos] = v & 0xff; out[pos + 1] = (v >> 8) & 0xff; out[pos + 2] = (v >> 16) & 0xff; out[pos + 3] = (v >> 24) & 0xff; }
+      else { out[pos] = (v >> 24) & 0xff; out[pos + 1] = (v >> 16) & 0xff; out[pos + 2] = (v >> 8) & 0xff; out[pos + 3] = v & 0xff; }
+    };
+    const reserve32 = () => { const pos = out.length; push(0, 0, 0, 0); return (v) => patch32(pos, v); };
+    function writeIfd(ifd) {
+      w16(ifd.entries.length);
+      const patches = [];
+      for (const en of ifd.entries) {
+        w16(en.tag);
+        w16(en.type);
+        w32(en.count);
+        const size = (TIFF_TYPE_SIZE[en.type] || 1) * en.count;
+        if (en.sub) {
+          patches.push({ kind: 'sub', patch: reserve32(), sub: en.sub });
+        } else if (size <= 4) {
+          for (let i = 0; i < size; i++) push(en.raw[i] || 0);
+          for (let i = size; i < 4; i++) push(0);
+        } else {
+          patches.push({ kind: 'raw', patch: reserve32(), raw: en.raw });
+        }
+      }
+      let nextPatch = null;
+      if (ifd.nextIfd) nextPatch = reserve32();
+      else w32(0);
+      for (const p of patches) {
+        if (p.kind !== 'raw') continue;
+        align2();
+        p.patch(out.length);
+        for (const b of p.raw) push(b);
+        if (p.raw.length % 2) push(0);
+      }
+      for (const p of patches) {
+        if (p.kind !== 'sub') continue;
+        align2();
+        p.patch(out.length);
+        writeIfd(p.sub);
+      }
+      if (nextPatch) {
+        align2();
+        nextPatch(out.length);
+        writeIfd(ifd.nextIfd);
+      }
+    }
+    push(tiff[0], tiff[1]);
+    w16(42);
+    w32(8);
+    writeIfd(root);
+    return new Uint8Array(out);
+  }
+  function getTiffDescription(tiff) {
+    const fields = [];
+    try { parseTiff(tiff, fields); } catch (e) { return ''; }
+    const row = fields.find((f) => f.field === 'Image description');
+    return row ? row.value : '';
+  }
+  function readJpegDescription(bytes) {
+    if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return '';
+    let pos = 2;
+    while (pos + 1 < bytes.length) {
+      if (bytes[pos] !== 0xff) break;
+      let j = pos;
+      while (j < bytes.length && bytes[j] === 0xff) j++;
+      if (j >= bytes.length) break;
+      const marker = bytes[j];
+      if (marker === 0xd9 || marker === 0xda) break;
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { pos = j + 1; continue; }
+      if (j + 2 >= bytes.length) break;
+      const len = u16be(bytes, j + 1);
+      if (len < 2 || j + 1 + len > bytes.length) break;
+      if (marker === 0xe1 && startsWith(bytes, j + 3, 'Exif\0\0')) {
+        const tiff = bytes.slice(j + 9, j + 1 + len);
+        const d = getTiffDescription(tiff);
+        if (d) return d;
+      }
+      pos = j + 1 + len;
+    }
+    return readJpegComment(bytes);
+  }
+  function editJpegExif(bytes, desc) {
+    let hasExif = false;
+    let pos = 2;
+    while (pos + 1 < bytes.length) {
+      if (bytes[pos] !== 0xff) break;
+      let j = pos;
+      while (j < bytes.length && bytes[j] === 0xff) j++;
+      if (j >= bytes.length) break;
+      const marker = bytes[j];
+      if (marker === 0xd9 || marker === 0xda) break;
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { pos = j + 1; continue; }
+      if (j + 2 >= bytes.length) break;
+      const len = u16be(bytes, j + 1);
+      if (len < 2 || j + 1 + len > bytes.length) break;
+      if (marker === 0xe1 && startsWith(bytes, j + 3, 'Exif\0\0')) { hasExif = true; break; }
+      pos = j + 1 + len;
+    }
+    if (!hasExif) {
+      if (!desc) return bytes;
+      const tiff = buildMinimalTiffDesc(desc);
+      const segLen = 2 + 6 + tiff.length;
+      const out = new Uint8Array(bytes.length + 2 + segLen);
+      out[0] = 0xff; out[1] = 0xd8;
+      out[2] = 0xff; out[3] = 0xe1;
+      out[4] = (segLen >> 8) & 0xff; out[5] = segLen & 0xff;
+      out.set([0x45, 0x78, 0x69, 0x66, 0x00, 0x00], 6);
+      out.set(tiff, 12);
+      out.set(bytes.slice(2), 12 + tiff.length);
+      return out;
+    }
+    const out = [0xff, 0xd8];
+    pos = 2;
+    while (pos + 1 < bytes.length) {
+      if (bytes[pos] !== 0xff) { for (let k = pos; k < bytes.length; k++) out.push(bytes[k]); break; }
+      let j = pos;
+      while (j < bytes.length && bytes[j] === 0xff) j++;
+      if (j >= bytes.length) break;
+      const marker = bytes[j];
+      if (marker === 0xd8) { pos = j + 1; continue; }
+      if (marker === 0xd9) { out.push(0xff, 0xd9); break; }
+      if (marker === 0xda) { for (let k = pos; k < bytes.length; k++) out.push(bytes[k]); break; }
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { out.push(0xff, marker); pos = j + 1; continue; }
+      if (j + 2 >= bytes.length) { for (let k = pos; k < bytes.length; k++) out.push(bytes[k]); break; }
+      const len = u16be(bytes, j + 1);
+      if (len < 2 || j + 1 + len > bytes.length) { for (let k = pos; k < bytes.length; k++) out.push(bytes[k]); break; }
+      if (marker === 0xe1 && startsWith(bytes, j + 3, 'Exif\0\0')) {
+        const tiff = bytes.slice(j + 9, j + 1 + len);
+        const edited = editTiffDescription(tiff, desc);
+        if (edited) {
+          const segLen = 2 + 6 + edited.length;
+          out.push(0xff, 0xe1, (segLen >> 8) & 0xff, segLen & 0xff, 0x45, 0x78, 0x69, 0x66, 0x00, 0x00);
+          for (const b of edited) out.push(b);
+        } else {
+          for (let k = pos; k <= j + len; k++) out.push(bytes[k]);
+        }
+        pos = j + 1 + len;
+        continue;
+      }
+      for (let k = pos; k <= j + len; k++) out.push(bytes[k]);
+      pos = j + 1 + len;
+    }
+    return new Uint8Array(out);
+  }
+  function readJpegComment(bytes) {
+    if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return '';
+    let pos = 2;
+    while (pos + 1 < bytes.length) {
+      if (bytes[pos] !== 0xff) break;
+      let j = pos;
+      while (j < bytes.length && bytes[j] === 0xff) j++;
+      if (j >= bytes.length) break;
+      const marker = bytes[j];
+      if (marker === 0xd9 || marker === 0xda) break;
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { pos = j + 1; continue; }
+      if (j + 2 >= bytes.length) break;
+      const len = u16be(bytes, j + 1);
+      if (len < 2 || j + 1 + len > bytes.length) break;
+      if (marker === 0xfe) return utf8Decode(bytes.slice(j + 3, j + 1 + len));
+      pos = j + 1 + len;
+    }
+    return '';
+  }
+  function editJpeg(bytes, desc) {
+    /* EXIF ImageDescription first, so viewers that read EXIF see the
+       change, then the COM comment kept in sync with the same value. */
+    bytes = editJpegExif(bytes, desc);
+    const out = [0xff, 0xd8];
+    if (desc) {
+      const data = utf8Bytes(desc);
+      out.push(0xff, 0xfe, ((data.length + 2) >> 8) & 0xff, (data.length + 2) & 0xff);
+      for (const b of data) out.push(b);
+    }
+    let pos = 2;
+    while (pos + 1 < bytes.length) {
+      if (bytes[pos] !== 0xff) { for (let k = pos; k < bytes.length; k++) out.push(bytes[k]); break; }
+      let j = pos;
+      while (j < bytes.length && bytes[j] === 0xff) j++;
+      if (j >= bytes.length) break;
+      const marker = bytes[j];
+      if (marker === 0xd8) { pos = j + 1; continue; }
+      if (marker === 0xd9) { out.push(0xff, 0xd9); break; }
+      if (marker === 0xda) { for (let k = pos; k < bytes.length; k++) out.push(bytes[k]); break; }
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { out.push(0xff, marker); pos = j + 1; continue; }
+      if (j + 2 >= bytes.length) { for (let k = pos; k < bytes.length; k++) out.push(bytes[k]); break; }
+      const len = u16be(bytes, j + 1);
+      if (len < 2 || j + 1 + len > bytes.length) { for (let k = pos; k < bytes.length; k++) out.push(bytes[k]); break; }
+      if (marker === 0xfe) { pos = j + 1 + len; continue; }
+      for (let k = pos; k <= j + len; k++) out.push(bytes[k]);
+      pos = j + 1 + len;
+    }
+    return new Uint8Array(out);
+  }
+  function readPngDescription(bytes) {
+    try {
+      const parsed = parsePng(bytes);
+      const row = parsed.fields.find((f) => f.field === 'Text Description');
+      /* A compressed Description cannot be decoded synchronously in
+         the browser, so it is shown as empty rather than as the
+         literal placeholder text, which would otherwise be saved
+         back as the new description. */
+      if (!row || row.value === 'Compressed text') return '';
+      return row.value;
+    } catch (e) { return ''; }
+  }
+  function pngTextKey(bytes, d, len) {
+    let nul = d;
+    while (nul < d + len && bytes[nul] !== 0) nul++;
+    return latin1(bytes, d, nul - d);
+  }
+  function editPng(bytes, desc) {
+    const out = [];
+    for (let i = 0; i < 8; i++) out.push(bytes[i]);
+    let pos = 8;
+    let inserted = false;
+    function pushChunk(type, data) {
+      out.push((data.length >> 24) & 0xff, (data.length >> 16) & 0xff, (data.length >> 8) & 0xff, data.length & 0xff);
+      const typeBytes = [type.charCodeAt(0), type.charCodeAt(1), type.charCodeAt(2), type.charCodeAt(3)];
+      for (const b of typeBytes) out.push(b);
+      for (const b of data) out.push(b);
+      const crcData = new Uint8Array(4 + data.length);
+      crcData.set(typeBytes, 0);
+      crcData.set(data, 4);
+      const crc = crc32(crcData);
+      out.push((crc >> 24) & 0xff, (crc >> 16) & 0xff, (crc >> 8) & 0xff, crc & 0xff);
+    }
+    while (pos + 8 <= bytes.length) {
+      const len = u32be(bytes, pos);
+      const type = ascii(bytes, pos + 4, 4);
+      if (len > bytes.length || pos + 12 + len > bytes.length) { for (let k = pos; k < bytes.length; k++) out.push(bytes[k]); break; }
+      const d = pos + 8;
+      if (type === 'tEXt' || type === 'zTXt' || type === 'iTXt') {
+        /* Drop any existing Description chunk, in any text form,
+           so the key is never duplicated in the edited file. */
+        if (pngTextKey(bytes, d, len) === 'Description') { pos += 12 + len; continue; }
+      }
+      if (type === 'IDAT' && desc && !inserted) {
+        const kw = utf8Bytes('Description');
+        const val = utf8Bytes(desc);
+        const data = new Uint8Array(kw.length + 1 + val.length);
+        data.set(kw, 0);
+        data[kw.length] = 0;
+        data.set(val, kw.length + 1);
+        pushChunk('tEXt', data);
+        inserted = true;
+      }
+      for (let k = pos; k < pos + 12 + len; k++) out.push(bytes[k]);
+      if (type === 'IEND') break;
+      pos += 12 + len;
+    }
+    return new Uint8Array(out);
+  }
+  function hasVp8x(bytes) {
+    let pos = 12;
+    while (pos + 8 <= bytes.length) {
+      const type = ascii(bytes, pos, 4);
+      const size = u32le(bytes, pos + 4);
+      if (pos + 8 + size > bytes.length) break;
+      if (type === 'VP8X') return true;
+      pos += 8 + size + (size & 1);
+    }
+    return false;
+  }
+  function readWebpDescription(bytes) {
+    let pos = 12;
+    while (pos + 8 <= bytes.length) {
+      const type = ascii(bytes, pos, 4);
+      const size = u32le(bytes, pos + 4);
+      if (pos + 8 + size > bytes.length) break;
+      if (type === 'EXIF') {
+        const fields = [];
+        try { parseTiff(bytes.slice(pos + 8, pos + 8 + size), fields); } catch (e) { return ''; }
+        const row = fields.find((f) => f.field === 'Image description');
+        return row ? row.value : '';
+      }
+      pos += 8 + size + (size & 1);
+    }
+    return '';
+  }
+  function buildMinimalTiffDesc(desc) {
+    const data = utf8Bytes(desc);
+    const total = 26 + data.length + 1;
+    const out = new Uint8Array(total);
+    out[0] = 0x49; out[1] = 0x49; // 'II', little endian
+    out[2] = 42; out[3] = 0;
+    out[4] = 8; out[5] = 0; out[6] = 0; out[7] = 0;
+    out[8] = 1; out[9] = 0; // one IFD entry
+    out[10] = 0x0e; out[11] = 0x01; // tag 0x010E ImageDescription
+    out[12] = 2; out[13] = 0; // ASCII
+    const count = data.length + 1;
+    out[14] = count & 0xff; out[15] = (count >> 8) & 0xff; out[16] = (count >> 16) & 0xff; out[17] = (count >> 24) & 0xff;
+    out[18] = 26; out[19] = 0; out[20] = 0; out[21] = 0; // value offset
+    out[22] = 0; out[23] = 0; out[24] = 0; out[25] = 0; // next IFD offset
+    out.set(data, 26);
+    out[26 + data.length] = 0;
+    return out;
+  }
+  function webpChunk(type, data) {
+    const chunk = new Uint8Array(8 + data.length + (data.length & 1));
+    chunk[0] = type.charCodeAt(0); chunk[1] = type.charCodeAt(1); chunk[2] = type.charCodeAt(2); chunk[3] = type.charCodeAt(3);
+    chunk[4] = data.length & 0xff; chunk[5] = (data.length >> 8) & 0xff; chunk[6] = (data.length >> 16) & 0xff; chunk[7] = (data.length >> 24) & 0xff;
+    chunk.set(data, 8);
+    return chunk;
+  }
+  function parseWebpDims(bytes) {
+    let pos = 12;
+    while (pos + 8 <= bytes.length) {
+      const type = ascii(bytes, pos, 4);
+      const size = u32le(bytes, pos + 4);
+      if (pos + 8 + size > bytes.length) break;
+      const d = pos + 8;
+      if (type === 'VP8 ' && size >= 10 && bytes[d + 3] === 0x9d && bytes[d + 4] === 0x01 && bytes[d + 5] === 0x2a) {
+        return { w: u16le(bytes, d + 6) & 0x3fff, h: u16le(bytes, d + 8) & 0x3fff };
+      }
+      if (type === 'VP8L' && size >= 5 && bytes[d] === 0x2f) {
+        const w = (bytes[d + 1] | ((bytes[d + 2] & 0x3f) << 8)) + 1;
+        const h = (((bytes[d + 2] >> 6) & 0x03) | (bytes[d + 3] << 2) | ((bytes[d + 4] & 0x0f) << 10)) + 1;
+        return { w, h };
+      }
+      pos += 8 + size + (size & 1);
+    }
+    return null;
+  }
+  function insertVp8x(bytes, desc) {
+    const dims = parseWebpDims(bytes);
+    if (!dims || !dims.w || !dims.h) return null;
+    let flags = 0;
+    let pos = 12;
+    while (pos + 8 <= bytes.length) {
+      const type = ascii(bytes, pos, 4);
+      const size = u32le(bytes, pos + 4);
+      if (pos + 8 + size > bytes.length) break;
+      if (type === 'ICCP') flags |= 0x20;
+      else if (type === 'XMP ') flags |= 0x04;
+      else if (type === 'ALPH') flags |= 0x10;
+      pos += 8 + size + (size & 1);
+    }
+    if (desc) flags |= 0x08;
+    const data = new Uint8Array(10);
+    data[0] = flags;
+    const w1 = dims.w - 1;
+    const h1 = dims.h - 1;
+    data[4] = w1 & 0xff; data[5] = (w1 >> 8) & 0xff; data[6] = (w1 >> 16) & 0xff;
+    data[7] = h1 & 0xff; data[8] = (h1 >> 8) & 0xff; data[9] = (h1 >> 16) & 0xff;
+    const vp8x = webpChunk('VP8X', data);
+    const out = new Uint8Array(bytes.length + vp8x.length);
+    out.set(bytes.slice(0, 12), 0);
+    out.set(vp8x, 12);
+    out.set(bytes.slice(12), 12 + vp8x.length);
+    out[4] = (out.length - 8) & 0xff; out[5] = ((out.length - 8) >> 8) & 0xff; out[6] = ((out.length - 8) >> 16) & 0xff; out[7] = ((out.length - 8) >> 24) & 0xff;
+    return out;
+  }
+  function editWebp(bytes, desc) {
+    /* Simple WebP has no VP8X chunk. Insert one first, using the
+       canvas size from the VP8 or VP8L data, so editing works for
+       both WebP shapes instead of disabling Save. */
+    if (!hasVp8x(bytes)) {
+      const inserted = insertVp8x(bytes, desc);
+      if (!inserted) return null;
+      bytes = inserted;
+    }
+    const chunks = [];
+    let pos = 12;
+    let vp8xIndex = -1;
+    let exifTiff = null;
+    while (pos + 8 <= bytes.length) {
+      const type = ascii(bytes, pos, 4);
+      const size = u32le(bytes, pos + 4);
+      if (pos + 8 + size > bytes.length) break;
+      const total = 8 + size + (size & 1);
+      if (type === 'EXIF') {
+        exifTiff = bytes.slice(pos + 8, pos + 8 + size);
+        pos += total;
+        continue;
+      }
+      let chunk = bytes.slice(pos, pos + total);
+      if (type === 'VP8X') {
+        vp8xIndex = chunks.length;
+        chunk = new Uint8Array(chunk);
+        chunk[8] = desc ? chunk[8] | 0x08 : chunk[8] & 0xf7;
+      }
+      chunks.push(chunk);
+      pos += total;
+    }
+    if (desc) {
+      /* Merge into the existing EXIF TIFF, changing only tag 0x010E,
+         so Camera, GPS and every other EXIF tag survives. Only
+         when there is no EXIF chunk at all is a minimal one built. */
+      const tiff = exifTiff ? editTiffDescription(exifTiff, desc) : buildMinimalTiffDesc(desc);
+      if (!tiff) return null;
+      chunks.splice(vp8xIndex + 1, 0, webpChunk('EXIF', tiff));
+    } else if (exifTiff) {
+      /* Clearing the description removes only tag 0x010E. If other
+         EXIF entries remain, keep the chunk with the merged TIFF. */
+      const tiff = editTiffDescription(exifTiff, '');
+      if (tiff) {
+        const little = tiff[0] === 0x49;
+        const entriesLeft = new DataView(tiff.buffer, tiff.byteOffset, tiff.byteLength).getUint16(8, little);
+        if (entriesLeft > 0) chunks.splice(vp8xIndex + 1, 0, webpChunk('EXIF', tiff));
+      }
+    }
+    let size = 4;
+    chunks.forEach((c) => { size += c.length; });
+    const out = new Uint8Array(8 + size);
+    out.set([0x52, 0x49, 0x46, 0x46], 0);
+    out[4] = size & 0xff; out[5] = (size >> 8) & 0xff; out[6] = (size >> 16) & 0xff; out[7] = (size >> 24) & 0xff;
+    out.set([0x57, 0x45, 0x42, 0x50], 8);
+    let p = 12;
+    chunks.forEach((c) => { out.set(c, p); p += c.length; });
+    return out;
+  }
+  async function editPdf(bytes, values) {
+    const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    const info = doc.getInfoDict();
+    const del = (key) => { try { if (info) info.delete(PDFName.of(key)); } catch (e) {} };
+    /* Clearing a field deletes its key from the Info dict instead
+       of leaving an empty string behind. */
+    if (values.title) doc.setTitle(values.title); else del('Title');
+    if (values.author) doc.setAuthor(values.author); else del('Author');
+    if (values.subject) doc.setSubject(values.subject); else del('Subject');
+    const kw = (values.keywords || '').split(',').map((k) => k.trim()).filter(Boolean);
+    if (kw.length) doc.setKeywords(kw); else { doc.setKeywords([]); del('Keywords'); }
+    if (values.creator) doc.setCreator(values.creator); else del('Creator');
+    if (values.producer) doc.setProducer(values.producer); else del('Producer');
+    if (values.creationDate) doc.setCreationDate(new Date(values.creationDate)); else del('CreationDate');
+    if (values.modificationDate) doc.setModificationDate(new Date(values.modificationDate)); else del('ModDate');
+    try { doc.catalog.delete(PDFName.of('Metadata')); } catch (e) {}
+    const out = await doc.save();
+    return new Uint8Array(out);
+  }
+  function getField(fields, name) {
+    const row = (fields || []).find((f) => f.field === name);
+    return row ? row.value : '';
+  }
+  /* EDIT WRITERS END */
   /* PURE PARSERS END */
   const root = document.getElementById('mrTool');
   const mode = root.dataset.mode || 'image';
@@ -577,6 +1141,8 @@ const toggles = [
   let cleanedName = '';
   let cleanedMime = '';
   let hadOrientation = false;
+  let editValues = { title: '', author: '', subject: '', keywords: '', creator: '', producer: '', creationDate: '', modificationDate: '', description: '' };
+  let editWebpOk = true;
   let thumbUrl = null;
 
   function el(id) { return document.getElementById(id); }
@@ -604,6 +1170,10 @@ const toggles = [
     if (state === 'active') { li.classList.add('is-active'); if (dot) dot.textContent = String(i + 1); }
     else if (state === 'done') { li.classList.add('is-done'); if (dot) dot.textContent = '\u2713'; }
     else if (dot) { dot.textContent = String(i + 1); }
+  }
+  function setAfterLabel(text) {
+    const b = el('mrAfterCount');
+    if (b && b.parentElement && b.parentElement.childNodes[0]) b.parentElement.childNodes[0].textContent = text + ' ';
   }
   function resetSteps() { for (let i = 0; i < 5; i++) setStep(i, ''); setProgress(0); }
   function animateCount(node, from, to, dur) {
@@ -718,6 +1288,7 @@ const toggles = [
   function kindAllowed(kind) {
     if (mode === 'image') return kind === 'jpeg' || kind === 'png' || kind === 'webp';
     if (mode === 'pdf') return kind === 'pdf';
+    if (mode === 'edit') return kind === 'jpeg' || kind === 'png' || kind === 'webp' || kind === 'pdf';
     return kind === 'jpeg' || kind === 'png' || kind === 'webp' || kind === 'pdf' || kind === 'video';
   }
 
@@ -808,6 +1379,8 @@ const toggles = [
     cleanedName = '';
     cleanedMime = '';
     hadOrientation = false;
+    editValues = { title: '', author: '', subject: '', keywords: '', creator: '', producer: '', creationDate: '', modificationDate: '', description: '' };
+    editWebpOk = true;
     if (thumbUrl) { try { URL.revokeObjectURL(thumbUrl); } catch (e) {} thumbUrl = null; }
     const img = el('mrThumb');
     if (img) { img.removeAttribute('src'); hide(img); }
@@ -816,6 +1389,13 @@ const toggles = [
     hide(el('mrFileInfo'));
     hide(el('mrFoundWrap'));
     hide(el('mrTogglesWrap'));
+    hide(el('mrEditWrap'));
+    const ef = el('mrEditFields');
+    if (ef) ef.textContent = '';
+    hide(el('mrEditEmpty'));
+    hide(el('mrEditWebpNote'));
+    const dlBtn = el('mrDownloadBtn');
+    if (dlBtn) dlBtn.textContent = T('download');
     hide(el('mrCleanWrap'));
     hide(el('mrProgressWrap'));
     hide(el('mrAfterWrap'));
@@ -840,6 +1420,7 @@ const toggles = [
     el('mrStatus').textContent = '';
     el('mrBeforeCount').textContent = '0';
     el('mrAfterCount').textContent = '0';
+    setAfterLabel(T('afterLabel'));
     const preserve = el('mrPreserve');
     if (preserve) preserve.checked = true;
     ['exif', 'xmp', 'iptc', 'icc'].forEach((k) => {
@@ -909,7 +1490,11 @@ const toggles = [
     if (foundFields.length) {
       renderTable(el('mrFoundTable'), foundFields);
       if (hadOrientation) show(el('mrOrientation'));
-      if (mode !== 'view') {
+      if (mode === 'edit') {
+        buildEditFields();
+        show(el('mrEditWrap'));
+        show(el('mrCleanWrap'));
+      } else if (mode !== 'view') {
         show(el('mrTogglesWrap'));
         syncToggleAvailability();
         show(el('mrCleanWrap'));
@@ -919,8 +1504,211 @@ const toggles = [
     } else {
       show(el('mrFoundEmpty'));
       show(el('mrNoMeta'));
-      if (mode === 'view' && removerHref) show(el('mrCleanWrap'));
+      if (mode === 'edit') {
+        hide(el('mrNoMeta'));
+        buildEditFields();
+        show(el('mrEditWrap'));
+        show(el('mrCleanWrap'));
+      } else if (mode === 'view' && removerHref) show(el('mrCleanWrap'));
     }
+  }
+
+  function editFieldRow(id, label, value, multiline, inputType) {
+    const wrap = document.createElement('label');
+    wrap.className = 'block mt-4';
+    const lab = document.createElement('span');
+    lab.className = 'block text-sm font-medium text-ink';
+    lab.textContent = label;
+    let input;
+    if (multiline) {
+      input = document.createElement('textarea');
+      input.rows = 3;
+    } else {
+      input = document.createElement('input');
+      input.type = inputType || 'text';
+    }
+    input.id = id;
+    input.value = value || '';
+    input.className = 'mt-1.5 w-full rounded-lg border border-hairline bg-card px-3 py-2.5 text-sm text-ink focus:outline-none focus:border-accent';
+    wrap.append(lab, input);
+    return wrap;
+  }
+  function fmtDatetimeLocal(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return '';
+    const p = (n) => (n < 10 ? '0' : '') + n;
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function buildEditFields() {
+    const box = el('mrEditFields');
+    const note = el('mrEditNote');
+    const webpNote = el('mrEditWebpNote');
+    const empty = el('mrEditEmpty');
+    box.textContent = '';
+    hide(note);
+    hide(webpNote);
+    hide(empty);
+    editValues = { title: '', author: '', subject: '', keywords: '', creator: '', producer: '', creationDate: '', modificationDate: '', description: '' };
+    editWebpOk = true;
+    const saveBtn = el('mrSaveBtn');
+    if (saveBtn) saveBtn.disabled = false;
+    if (currentKind === 'pdf') {
+      note.textContent = T('editNotePdf');
+      show(note);
+      editValues.title = getField(foundFields, 'Title');
+      editValues.author = getField(foundFields, 'Author');
+      editValues.subject = getField(foundFields, 'Subject');
+      editValues.keywords = getField(foundFields, 'Keywords');
+      editValues.creator = getField(foundFields, 'Creator');
+      editValues.producer = getField(foundFields, 'Producer');
+      editValues.creationDate = fmtDatetimeLocal(getField(foundFields, 'Creation date'));
+      editValues.modificationDate = fmtDatetimeLocal(getField(foundFields, 'Modification date'));
+      box.append(
+        editFieldRow('mrEditTitle', T('fieldTitle'), editValues.title, false),
+        editFieldRow('mrEditAuthor', T('fieldAuthor'), editValues.author, false),
+        editFieldRow('mrEditSubject', T('fieldSubject'), editValues.subject, false),
+        editFieldRow('mrEditKeywords', T('fieldKeywords'), editValues.keywords, false),
+        editFieldRow('mrEditCreator', T('fieldCreator'), editValues.creator, false),
+        editFieldRow('mrEditProducer', T('fieldProducer'), editValues.producer, false),
+        editFieldRow('mrEditCreationDate', T('fieldCreationDate'), editValues.creationDate, false, 'datetime-local'),
+        editFieldRow('mrEditModificationDate', T('fieldModificationDate'), editValues.modificationDate, false, 'datetime-local'),
+      );
+    } else if (currentKind === 'jpeg') {
+      note.textContent = T('editNoteImage');
+      show(note);
+      /* EXIF ImageDescription first, COM comment as fallback, so
+         the field shows the description viewers actually read. */
+      editValues.description = readJpegDescription(currentBytes);
+      box.append(editFieldRow('mrEditDescription', T('fieldDescription'), editValues.description, true));
+    } else if (currentKind === 'png') {
+      note.textContent = T('editNoteImage');
+      show(note);
+      editValues.description = readPngDescription(currentBytes);
+      box.append(editFieldRow('mrEditDescription', T('fieldDescription'), editValues.description, true));
+    } else if (currentKind === 'webp') {
+      note.textContent = T('editNoteImage');
+      show(note);
+      editValues.description = readWebpDescription(currentBytes);
+      /* Simple WebP without a VP8X chunk gets one inserted on
+         save, so editing is available for both WebP shapes. */
+      box.append(editFieldRow('mrEditDescription', T('fieldDescription'), editValues.description, true));
+    }
+  }
+  function readEditValues() {
+    const v = { ...editValues };
+    const g = (id) => { const n = document.getElementById(id); return n ? n.value : ''; };
+    v.title = g('mrEditTitle');
+    v.author = g('mrEditAuthor');
+    v.subject = g('mrEditSubject');
+    v.keywords = g('mrEditKeywords');
+    v.creator = g('mrEditCreator');
+    v.producer = g('mrEditProducer');
+    v.creationDate = g('mrEditCreationDate');
+    v.modificationDate = g('mrEditModificationDate');
+    v.description = g('mrEditDescription');
+    return v;
+  }
+
+  async function handleSave() {
+    if (!currentBytes || !currentKind) return;
+    if (currentKind === 'webp' && !editWebpOk) return;
+    const btn = el('mrSaveBtn');
+    if (btn) btn.disabled = true;
+    hide(el('mrAfterWrap'));
+    clearError();
+    const prog = el('mrProgressWrap');
+    show(prog);
+    resetSteps();
+    setStep(0, 'active');
+    setProgress(8);
+    await sleep(320);
+    setStep(0, 'done');
+    setStep(1, 'active');
+    setProgress(30);
+    await sleep(320);
+    const values = readEditValues();
+    let out = null;
+    try {
+      if (currentKind === 'pdf') out = await editPdf(currentBytes, values);
+      else if (currentKind === 'jpeg') out = editJpeg(currentBytes, values.description || '');
+      else if (currentKind === 'png') out = editPng(currentBytes, values.description || '');
+      else if (currentKind === 'webp') out = editWebp(currentBytes, values.description || '');
+    } catch (e) {
+      showError(T('errorRead'));
+      hide(prog);
+      resetSteps();
+      if (btn) btn.disabled = false;
+      return;
+    }
+    if (!out) {
+      showError(T('errorRead'));
+      hide(prog);
+      resetSteps();
+      if (btn) btn.disabled = false;
+      return;
+    }
+    cleanedBytes = out;
+    setStep(1, 'done');
+    setStep(2, 'active');
+    setProgress(58);
+    await sleep(320);
+    setStep(2, 'done');
+    setStep(3, 'active');
+    setProgress(82);
+    let after = { fields: [] };
+    try {
+      if (currentKind === 'jpeg') after = parseJpeg(out);
+      else if (currentKind === 'png') after = parsePng(out);
+      else if (currentKind === 'webp') after = parseWebp(out);
+      else if (currentKind === 'pdf') after = await parsePdf(out);
+    } catch (e) { after = { fields: [] }; }
+    const remaining = (after && after.fields) || [];
+    await sleep(300);
+    setStep(3, 'done');
+    setProgress(92);
+    setStep(4, 'active');
+    await sleep(280);
+    setStep(4, 'done');
+    setProgress(100);
+    /* Edit mode success shows what changed, not what remains.
+       The remover's Before / After count would read 9 to 9 after
+       an edit and look like nothing happened. */
+    const changed = [];
+    if (currentKind === 'pdf') {
+      const pdfFields = [
+        ['title', T('fieldTitle')], ['author', T('fieldAuthor')], ['subject', T('fieldSubject')],
+        ['keywords', T('fieldKeywords')], ['creator', T('fieldCreator')], ['producer', T('fieldProducer')],
+        ['creationDate', T('fieldCreationDate')], ['modificationDate', T('fieldModificationDate')],
+      ];
+      for (const [key, label] of pdfFields) {
+        const before = (editValues[key] || '').trim();
+        const after = (values[key] || '').trim();
+        if (before !== after) changed.push({ field: label, value: after });
+      }
+    } else {
+      const before = (editValues.description || '').trim();
+      const after = (values.description || '').trim();
+      if (before !== after) changed.push({ field: T('fieldDescription'), value: after });
+    }
+    el('mrBeforeCount').textContent = String(foundFields.length);
+    setAfterLabel(T('changedLabel'));
+    animateCount(el('mrAfterCount'), 0, changed.length, 600);
+    if (changed.length) renderTable(el('mrAfterTable'), changed);
+    else show(el('mrRemovedEmpty'));
+    el('mrStatus').textContent = T('saveDone') + ' ' + changed.length + ' ' + T('fieldsChanged') + '.';
+    cleanedMime = mimeFor(currentKind);
+    const dl = el('mrDownloadBtn');
+    if (dl) dl.textContent = T('downloadEdited');
+    const dot = currentFile.name.lastIndexOf('.');
+    const ext = dot > 0 ? currentFile.name.slice(dot) : '';
+    cleanedName = baseNameOf(currentFile.name) + '_edited' + ext;
+    if (btn) btn.disabled = false;
+    const fc = el('mrFileInfo');
+    if (fc) fc.classList.add('is-done');
+    show(el('mrAfterWrap'));
+    const afterWrap = el('mrAfterWrap');
+    if (afterWrap && afterWrap.scrollIntoView) afterWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   async function handleClean() {
@@ -978,6 +1766,7 @@ const toggles = [
     setStep(4, 'done');
     setProgress(100);
     el('mrBeforeCount').textContent = String(foundFields.length);
+    setAfterLabel(T('afterLabel'));
     animateCount(el('mrAfterCount'), foundFields.length, remaining.length, 600);
     if (remaining.length) renderTable(el('mrAfterTable'), remaining);
     else show(el('mrRemovedEmpty'));
@@ -1029,9 +1818,14 @@ const toggles = [
   if (againBtn) againBtn.addEventListener('click', resetAll);
   const cleanBtn = el('mrCleanBtn');
   if (cleanBtn) cleanBtn.addEventListener('click', handleClean);
+  const saveBtn = el('mrSaveBtn');
+  if (saveBtn) saveBtn.addEventListener('click', handleSave);
   el('mrDownloadBtn').addEventListener('click', () => {
     if (!cleanedBytes) return;
-    downloadBlob(cleanedBytes, computeDownloadName(), cleanedMime || mimeFor(currentKind));
+    /* Edit mode downloads as base_edited, never as base_clean,
+       so an edited file never collides with a cleaned one. */
+    const name = mode === 'edit' ? (cleanedName || computeDownloadName()) : computeDownloadName();
+    downloadBlob(cleanedBytes, name, cleanedMime || mimeFor(currentKind));
   });
   const backupBtn = el('mrBackupBtn');
   if (backupBtn) backupBtn.addEventListener('click', () => {

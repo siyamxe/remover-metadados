@@ -83,15 +83,15 @@ const GTM_ID = 'GTM-MN4R7SQD';
     </script>
     <slot name="head" />
     <style is:global>
-      /* v5f colour system, black and luxury blue. Editorial layout
-         only; no copied colours remain. Light: cool canvas
+      /* v5g colour system, black and light blue #0B4FE3. Editorial
+         layout only; no copied colours remain. Light: cool canvas
          #f4f6f4, slate navy ink #101828, primary black #000000,
-         luxury blue sapphire #0b2a6b, highlights #1d4ed8 / #2563eb.
+         light blue #0B4FE3 as the single blue accent.
          Dark: deep black canvas #0a0a0a, surface #171717,
-         primary white #ffffff, luxury blue brightened for contrast
-         to #3b82f6 / #60a5fa (same sapphire family, never purple).
+         primary white #ffffff, blue brightened for contrast
+         to #5b8cff / #7aa5ff (same blue, never purple, never navy).
          No violet, no purple, no iris, no forest green, no clay,
-         no warm paper. */
+         no warm paper, no deep navy. */
       :root {
         --canvas: 244 246 244;
         --surface: 238 239 238;
@@ -105,19 +105,19 @@ const GTM_ID = 'GTM-MN4R7SQD';
         --cta: 0 0 0;
         --cta-hover: 17 17 17;
         --oncta: 255 255 255;
-        --accent: 11 42 107;
-        --blue: 11 42 107;
-        --blue-hi: 29 78 216;
-        --blue-bright: 37 99 235;
-        --blue-tile: 11 42 107;
-        --mint: 29 78 216;
-        --success: 11 42 107;
-        --successbg: 238 243 251;
-        --success-border: 195 212 242;
-        --feature: 0 0 0;
-        --feature-ink: 244 246 244;
-        --feature-muted: 208 213 221;
-        --feature-border: 51 51 51;
+        --accent: 11 79 227;
+        --blue: 11 79 227;
+        --blue-hi: 11 79 227;
+        --blue-bright: 11 79 227;
+        --blue-tile: 11 79 227;
+        --mint: 11 79 227;
+        --success: 11 79 227;
+        --successbg: 235 242 255;
+        --success-border: 191 211 255;
+        --feature: 238 241 244;
+        --feature-ink: 16 24 40;
+        --feature-muted: 71 84 103;
+        --feature-border: 208 213 221;
         --warn-bg: 255 241 242;
         --warn-border: 245 198 198;
         --warn-ink: 159 18 57;
@@ -128,11 +128,11 @@ const GTM_ID = 'GTM-MN4R7SQD';
         --paper-deep: #e8eae8;
         --line: #d0d5d0;
         --line-strong: #98a2b3;
-        --accent-hex: #0b2a6b;
-        --blue-hex: #0b2a6b;
-        --blue-hi-hex: #1d4ed8;
-        --blue-bright-hex: #2563eb;
-        --mint-hex: #1d4ed8;
+        --accent-hex: #0b4fe3;
+        --blue-hex: #0b4fe3;
+        --blue-hi-hex: #0b4fe3;
+        --blue-bright-hex: #0b4fe3;
+        --mint-hex: #0b4fe3;
         color-scheme: light;
       }
       .dark {
@@ -148,19 +148,19 @@ const GTM_ID = 'GTM-MN4R7SQD';
         --cta: 255 255 255;
         --cta-hover: 229 229 229;
         --oncta: 10 10 10;
-        --accent: 96 165 250;
-        --blue: 96 165 250;
-        --blue-hi: 59 130 246;
-        --blue-bright: 147 197 253;
-        --blue-tile: 29 78 216;
-        --mint: 59 130 246;
-        --success: 96 165 250;
-        --successbg: 15 31 61;
-        --success-border: 29 78 216;
-        --feature: 0 0 0;
+        --accent: 91 140 255;
+        --blue: 91 140 255;
+        --blue-hi: 122 165 255;
+        --blue-bright: 122 165 255;
+        --blue-tile: 11 79 227;
+        --mint: 91 140 255;
+        --success: 91 140 255;
+        --successbg: 13 35 75;
+        --success-border: 11 79 227;
+        --feature: 42 47 54;
         --feature-ink: 245 245 245;
         --feature-muted: 163 163 163;
-        --feature-border: 51 51 51;
+        --feature-border: 82 82 82;
         --warn-bg: 42 18 20;
         --warn-border: 91 35 38;
         --warn-ink: 253 164 175;
@@ -171,11 +171,11 @@ const GTM_ID = 'GTM-MN4R7SQD';
         --paper-deep: #000000;
         --line: #262626;
         --line-strong: #525252;
-        --accent-hex: #60a5fa;
-        --blue-hex: #60a5fa;
-        --blue-hi-hex: #3b82f6;
-        --blue-bright-hex: #93c5fd;
-        --mint-hex: #3b82f6;
+        --accent-hex: #5b8cff;
+        --blue-hex: #5b8cff;
+        --blue-hi-hex: #7aa5ff;
+        --blue-bright-hex: #7aa5ff;
+        --mint-hex: #5b8cff;
         color-scheme: dark;
       }
       html { scroll-behavior: smooth; }
@@ -218,7 +218,8 @@ const GTM_ID = 'GTM-MN4R7SQD';
       /* Brand shield tile: black tile in the favicon, blue tile on the page. */
       .shield-tile { background: rgb(var(--blue-tile) / 1); color: #ffffff; }
 
-      /* Black featured panel, dark in both modes. */
+      /* Light gray featured panel in light mode, medium gray in
+         dark mode, never black. */
       .feature-panel { background: rgb(var(--feature) / 1); color: rgb(var(--feature-ink) / 1); border: 1px solid rgb(var(--feature-border) / 1); }
       .feature-panel .feature-muted { color: rgb(var(--feature-muted) / 1); }
       /* Warning and note boxes, readable in both modes. */
@@ -229,40 +230,15 @@ const GTM_ID = 'GTM-MN4R7SQD';
       [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s ease; transition-delay: var(--d, 0ms); }
       [data-reveal].is-visible { opacity: 1; transform: none; }
 
-      /* Custom cursor: small dot plus trailing ring, lerp follow.
-         The overlay never receives pointer events, so native clicking,
-         text selection and keyboard navigation are untouched. Only
-         enabled on fine pointers, never on touch or reduced motion. */
-      #mr-cursor-dot, #mr-cursor-ring { display: none; }
-      @media (pointer: fine) {
-        html.cursor-on #mr-cursor-dot, html.cursor-on #mr-cursor-ring {
-          display: block; position: fixed; top: 0; left: 0; z-index: 9999;
-          pointer-events: none; border-radius: 9999px;
-        }
-        html.cursor-on #mr-cursor-dot { width: 6px; height: 6px; background: #ffffff; mix-blend-mode: difference; transform: translate(-50%, -50%); }
-        html.cursor-on #mr-cursor-ring {
-          width: 32px; height: 32px; border: 1.5px solid var(--blue-hex);
-          transform: translate(-50%, -50%);
-          transition: width 0.25s ease, height 0.25s ease, opacity 0.25s ease, background-color 0.25s ease;
-        }
-        html.cursor-on #mr-cursor-ring.is-hover { width: 56px; height: 56px; background: rgb(var(--blue) / 0.08); }
-        html.cursor-on, html.cursor-on a, html.cursor-on button, html.cursor-on [role="button"],
-        html.cursor-on input, html.cursor-on select, html.cursor-on textarea,
-        html.cursor-on summary, html.cursor-on label { cursor: none; }
-      }
-
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
         [data-reveal] { opacity: 1; transform: none; transition: none; }
         .btn-pill, .btn-ghost, .link-slide, .btn-pill .btn-arrow { transition: none; }
-        #mr-cursor-dot, #mr-cursor-ring { display: none !important; }
       }
     </style>
   </head>
   <body class="relative min-h-screen flex flex-col overflow-x-clip bg-canvas font-sans text-ink antialiased selection:bg-ink selection:text-oncta">
     <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-    <div id="mr-cursor-ring" aria-hidden="true"></div>
-    <div id="mr-cursor-dot" aria-hidden="true"></div>
     <Header locale={locale} alternates={alternates} />
     <main class="flex-1">
       <slot />
@@ -292,30 +268,6 @@ const GTM_ID = 'GTM-MN4R7SQD';
           }, { threshold: 0.12 });
           items.forEach(function (el) { io.observe(el); });
         }
-        /* Custom cursor: dot follows instantly, ring lerps behind.
-           Disabled on touch and reduced motion. pointer-events none
-           on both nodes, so clicks and selection pass through. */
-        var fine = mq('(pointer: fine)');
-        if (!fine || reduce) return;
-        var dot = document.getElementById('mr-cursor-dot');
-        var ring = document.getElementById('mr-cursor-ring');
-        if (!dot || !ring) return;
-        document.documentElement.classList.add('cursor-on');
-        var mx = -100, my = -100, rx = -100, ry = -100;
-        document.addEventListener('mousemove', function (e) {
-          mx = e.clientX; my = e.clientY;
-          dot.style.left = mx + 'px'; dot.style.top = my + 'px';
-        }, { passive: true });
-        (function loop() {
-          rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16;
-          ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
-          requestAnimationFrame(loop);
-        })();
-        document.addEventListener('mouseover', function (e) {
-          var t = e.target;
-          var hot = t && t.closest ? t.closest('a, button, [role="button"], input, select, textarea, summary, label, #mrDropzone') : null;
-          ring.classList.toggle('is-hover', !!hot);
-        }, { passive: true });
       })();
     </script>
   </body>

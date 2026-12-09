@@ -1,4 +1,166 @@
-# Metadata Remover, Design System, v5f
+# Metadata Remover, Design System, v5j
+
+## v5j: Edit Metadata finished properly, top 3 audit gaps closed
+
+An independent audit of v5h found Edit Metadata partial and the
+user stopped the push: "no edit metadeta should finish properly".
+This version closes the top 3 gaps, plus the secondary fixes, and
+was re-audited end to end before committing. Nothing else changed:
+black and light blue #0B4FE3, light gray featured panel, no custom
+cursor, light mode default, unlimited, 42 pages.
+
+- Gap 1, WebP silent EXIF loss and simple WebP dead: the writer
+  used to drop the whole EXIF chunk and rebuild a minimal one
+  with only tag 0x010E, deleting Camera Make and every other EXIF
+  tag, and simple WebP without a VP8X chunk could not be edited
+  at all. Now the EXIF TIFF is parsed and only tag 0x010E is
+  replaced, every other entry, sub IFD and the IFD chain is
+  preserved, and a VP8X chunk is inserted for simple WebP, with
+  the canvas size read from the VP8 or VP8L data and the ICC,
+  XMP and alpha flags carried over from the chunks present.
+  Verified: WebP Make WebPCam survives an edit, and a simple
+  WebP edits and opens with the new description.
+- Gap 2, JPEG description split: the tool only wrote the COM
+  comment, so EXIF ImageDescription 0x010E stayed unchanged and
+  viewers that read EXIF saw no change. Now the APP1 EXIF
+  segment is rebuilt with tag 0x010E changed, other tags kept,
+  and the COM comment is kept in sync with the same value. A
+  JPEG with no EXIF segment gets one inserted. The edit field
+  is prefilled from EXIF first, COM as fallback. Verified: EXIF
+  0x010E and COM both read "New EXIF desc", pixels identical.
+- Gap 3, download name and After count: edited files downloaded
+  as base_clean, the remover's name, and the success panel read
+  Before 9 After 9. Now the download uses the name set on save,
+  base_edited with the same extension, and edit mode shows
+  changed fields: the After label becomes Changed, the count is
+  the number of changed fields, the table lists the changed
+  fields with their new values, and the status reads "Saved.
+  Your updated file is ready. N fields changed." in all 5
+  locales (new strings fieldsChanged and changedLabel).
+- Secondary fixes in the same pass: PDF Producer and Creation /
+  Modification dates are editable (datetime-local inputs), and
+  clearing any PDF field deletes its key from the Info dict
+  instead of leaving an empty string. PNG drops any existing
+  Description chunk in tEXt, zTXt or iTXt form before writing
+  the new one, so the key never duplicates, and a compressed
+  Description is shown as empty instead of being prefilled with
+  the literal text "Compressed text". Verified: Producer and
+  dates change, cleared Title key is gone, pages intact, one
+  Description chunk after a zTXt edit.
+- Honest limit, still in place: full EXIF editing for camera,
+  GPS and dates across photos is out of scope for this pass.
+  That needs a general TIFF IFD writer and is a bigger job.
+  Edit Metadata edits the photo description and the PDF
+  document details, and says so on the page.
+
+# Metadata Remover, Design System, v5h
+
+## v5h: three tool names in the top nav, new Edit Metadata tool
+
+User feedback, with a screenshot of the live header circled: "add three tools name on the top, Metadata Remover/View Metadata/Edit Metadata"
+
+- Top nav now names the three tools first, on desktop (xl and up) and
+  in the mobile menu: Metadata Remover, View Metadata, Edit Metadata,
+  then How it works, FAQ, Contact. The generic Tools link was dropped
+  from the desktop nav because the three tool links are the tools.
+  The three links are real links to real tool pages, in every locale.
+  Header container widened to 84rem so the six links fit on one line;
+  the header CTA pill shows only on 2xl screens so the nav fits.
+  The pt nav FAQ label was shortened to FAQ for the same reason.
+- Edit Metadata is a NEW tool at /tools/edit-metadata/ in all 5
+  locales, with hreflang and sitemap entries. Real functionality,
+  in browser only, no upload, no fake claims. Drop a PDF or an
+  image, see the editable fields, edit them, press Save and download
+  the updated file. PDF: Title, Author, Subject, Keywords and
+  Creator go into the Info dict via bundled pdf-lib, pages intact,
+  stale XMP stream dropped so it cannot contradict the new values.
+  Photos: only the description / comment is editable, JPEG COM
+  segment, PNG tEXt Description chunk with CRC32 recomputed, WebP
+  EXIF ImageDescription only when the file has a VP8X chunk, and
+  the page says so honestly when it does not. Camera, GPS, dates
+  and other EXIF fields are never edited here. Same clean flow as
+  the other tools: dropzone, file name and size, what is in your
+  file, editable fields, one Save button, animated progress bar
+  with percentage and 5 step checklist, success state, download
+  as name_edited with the same extension. Black primary, light
+  blue #0B4FE3 accent, light gray featured panel, no custom
+  cursor, light mode default.
+- Edit Metadata was also added to the tools hub as the fourth card,
+  with honest copy about what it edits, and to the footer Tools
+  column. This is the link the v5i note held back: the page now
+  exists, so the footer link is live, not dead.
+- 42 pages total (37 + 5 new edit pages), build zero errors.
+  Verified in jsdom: PDF Title, Author, Subject, Keywords and
+  Creator changed and pages intact, JPEG comment written with
+  pixels identical, PNG Description written, WebP without VP8X
+  shows the honest note and the save button stays disabled,
+  remove tool regression still passes 100% with after count 0.
+
+# Metadata Remover, Design System, v5i
+
+## v5i: real Privacy Policy and Terms of Use pages, footer anchor fix
+
+User feedback: "the the Privacy and tems page is not there and not working"
+
+- Privacy Policy and Terms of Use are now real pages in all 5
+  locales, at /privacy/ and /terms/ per locale (pt default, no
+  prefix). Copy lives in src/i18n/legal.ts, pages use the shared
+  src/components/LegalPage.astro editorial layout. Privacy copy:
+  files never leave the device, no upload, no storage, no sign
+  up, GTM GTM-MN4R7SQD for analytics only, contact
+  hello@removermetadadosonline.com, last updated December 2026.
+  Terms copy: free tool, use at your own risk, keep a copy of
+  the original, you are responsible for your files, no illegal
+  use, no warranty, contact same address, last updated
+  December 2026. Plain language, no long dashes, in every
+  locale. 37 pages total (27 + 10 legal), hreflang and sitemap
+  entries for both pages in every locale.
+- Footer: Privacy and Terms are now real blue links, not grey
+  plain text. All other footer links were checked and already
+  worked: Tools (3 tools + hub), How it works, FAQ, About Us
+  (homepage anchors), Contact (mailto), Languages. One real
+  bug found while checking: localePath() appended a trailing
+  slash after #fragments, so footer and header links pointed
+  to /#howto/ instead of /#howto, and the browser looked for
+  id="howto/" which does not exist, so the links never scrolled.
+  Fixed in src/i18n/dict.ts, fragments are now kept intact.
+- Edit Metadata footer link added in v5h, now that the page exists.
+
+# Metadata Remover, Design System, v5g
+
+## v5g: black and light blue #0B4FE3, no cursor animation, gray featured panel
+
+User feedback: "remove the curcer animation, and make the blue to light blue #0B4FE3 , and this one section is fully black avoid this black, make it gray and light"
+
+- Cursor animation removed completely: the custom cursor dot and
+  trailing ring, all cursor-following JavaScript, all cursor ring
+  and glow CSS, and the cursor divs are deleted. The normal system
+  cursor is back everywhere, on buttons, links, dropzone and
+  toggles. Magnetic button hover / lift / arrow animations and the
+  scroll fade-up animations stay, only the cursor animation goes.
+- Blue is now LIGHT BLUE #0B4FE3 as the single blue accent in
+  light mode, used for links, the serif italic accent word in the
+  hero H1, the progress bar, step dots and checkmarks, the success
+  box, the per-field toggles, the shield tiles, the dropzone
+  hover/focus border, and focus outlines. Dark mode uses a
+  readable lighter version of the same blue, #5b8cff / #7aa5ff,
+  because #0B4FE3 is too dark to read on a black canvas. Black
+  stays the primary colour for primary buttons, headings and
+  footer text. No violet, no purple, no deep navy, no sapphire
+  #0b2a6b, no #1d4ed8, no #2563eb. The favicon is a black tile
+  with a #0b4fe3 shield.
+- Featured panel "Nothing leaves your device." is no longer black.
+  Light mode: light gray #eef1f4 panel, dark ink text, blue
+  accents. Dark mode: medium gray #2a2f36 panel, light ink text.
+  Copy, three columns (What goes out / What stays / Where it
+  stays), 1px rules and layout are unchanged.
+- Light mode is the default, always, as in v5e/v5f. The init
+  script applies only a stored choice before first paint, the
+  system dark setting is never followed, and the header toggle
+  persists the choice. Unlimited, free, no sign up, no daily
+  limit, no size limit shown, as in v5d/v5e.
+
+# Metadata Remover, Design System, v5f (superseded by v5g above)
 
 ## v5f: black and luxury blue
 

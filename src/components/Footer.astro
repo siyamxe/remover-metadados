@@ -10,12 +10,12 @@ const chrome = locale === 'en' ? EN_CHROME : getContent(locale)!.chrome;
 const L = (p: string) => localePath(locale, p);
 const year = new Date().getFullYear();
 
-const colCopy: Record<Locale, { tools: string; resources: string; languages: string; about: string; howItWorks: string; faq: string; contact: string; privacySoon: string; termsSoon: string }> = {
-  pt: { tools: 'Ferramentas', resources: 'Recursos', languages: 'Idiomas', about: 'Sobre nós', howItWorks: 'Como funciona', faq: 'Perguntas frequentes', contact: 'Contato', privacySoon: 'Política de Privacidade', termsSoon: 'Termos de Uso' },
-  en: { tools: 'Tools', resources: 'Resources', languages: 'Languages', about: 'About Us', howItWorks: 'How it works', faq: 'FAQ', contact: 'Contact', privacySoon: 'Privacy Policy', termsSoon: 'Terms of Use' },
-  es: { tools: 'Herramientas', resources: 'Recursos', languages: 'Idiomas', about: 'Sobre nosotros', howItWorks: 'Cómo funciona', faq: 'Preguntas frecuentes', contact: 'Contacto', privacySoon: 'Política de Privacidad', termsSoon: 'Términos de Uso' },
-  fr: { tools: 'Outils', resources: 'Ressources', languages: 'Langues', about: 'À propos', howItWorks: 'Comment ça marche', faq: 'FAQ', contact: 'Contact', privacySoon: 'Politique de Confidentialité', termsSoon: 'Conditions d’Utilisation' },
-  de: { tools: 'Tools', resources: 'Ressourcen', languages: 'Sprachen', about: 'Über uns', howItWorks: 'So funktioniert es', faq: 'FAQ', contact: 'Kontakt', privacySoon: 'Datenschutzerklärung', termsSoon: 'Nutzungsbedingungen' },
+const colCopy: Record<Locale, { tools: string; resources: string; languages: string; about: string; howItWorks: string; faq: string; contact: string }> = {
+  pt: { tools: 'Ferramentas', resources: 'Recursos', languages: 'Idiomas', about: 'Sobre nós', howItWorks: 'Como funciona', faq: 'Perguntas frequentes', contact: 'Contato' },
+  en: { tools: 'Tools', resources: 'Resources', languages: 'Languages', about: 'About Us', howItWorks: 'How it works', faq: 'FAQ', contact: 'Contact' },
+  es: { tools: 'Herramientas', resources: 'Recursos', languages: 'Idiomas', about: 'Sobre nosotros', howItWorks: 'Cómo funciona', faq: 'Preguntas frecuentes', contact: 'Contacto' },
+  fr: { tools: 'Outils', resources: 'Ressources', languages: 'Langues', about: 'À propos', howItWorks: 'Comment ça marche', faq: 'FAQ', contact: 'Contact' },
+  de: { tools: 'Tools', resources: 'Ressourcen', languages: 'Sprachen', about: 'Über uns', howItWorks: 'So funktioniert es', faq: 'FAQ', contact: 'Kontakt' },
 };
 const c = colCopy[locale];
 
@@ -23,6 +23,7 @@ const toolLinks = [
   { href: L('/tools/remove-image-metadata'), label: chrome.toolRemoveImage },
   { href: L('/tools/remove-pdf-metadata'), label: chrome.toolRemovePdf },
   { href: L('/tools/view-metadata'), label: chrome.toolViewMetadata },
+  { href: L('/tools/edit-metadata'), label: chrome.toolEditMetadata },
   { href: L('/tools'), label: chrome.toolsHub },
 ];
 const langLinks = [
@@ -61,8 +62,8 @@ const linkCls = 'text-sm text-blue hover:text-bluehi transition-colors link-slid
           <li><a class={linkCls} href={L('/#faq')}>{c.faq}</a></li>
           <li><a class={linkCls} href={L('/#about')}>{c.about}</a></li>
           <li><a class={linkCls} href="mailto:hello@removermetadadosonline.com">{c.contact}</a></li>
-          <li><span class="text-sm text-dim">{c.privacySoon}</span></li>
-          <li><span class="text-sm text-dim">{c.termsSoon}</span></li>
+          <li><a class={linkCls} href={L('/privacy')}>{chrome.linkPrivacy}</a></li>
+          <li><a class={linkCls} href={L('/terms')}>{chrome.linkTerms}</a></li>
         </ul>
       </nav>
       <nav aria-label="Languages">

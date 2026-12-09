@@ -57,6 +57,7 @@ export interface HubContent {
   labelRemoveImage: string;
   labelRemovePdf: string;
   labelViewMetadata: string;
+  labelEditMetadata: string;
 }
 
 export interface BenefitItem {
@@ -71,6 +72,7 @@ export interface ChromeContent {
   toolRemoveImage: string;
   toolRemovePdf: string;
   toolViewMetadata: string;
+  toolEditMetadata: string;
   toolsHub: string;
   footerTools: string;
   footerPages: string;
@@ -93,6 +95,7 @@ export interface LocaleContent {
     removeImage: ToolContent;
     removePdf: ToolContent;
     viewMetadata: ToolContent;
+    editMetadata: ToolContent;
   };
 }
 
@@ -104,6 +107,7 @@ export const EN_CHROME: ChromeContent = {
   toolRemoveImage: 'Remove Metadata from Image',
   toolRemovePdf: 'Remove PDF Metadata',
   toolViewMetadata: 'View Metadata',
+  toolEditMetadata: 'Edit Metadata',
   toolsHub: 'Tools',
   footerTools: 'Tools',
   footerPages: 'Pages',
