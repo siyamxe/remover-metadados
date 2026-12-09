@@ -1,0 +1,4 @@
+# Tell GitHub Linguist how to count this repo
+*.astro linguist-language=Astro
+package-lock.json linguist-generated=true
+package-lock.json linguist-vendored=true
