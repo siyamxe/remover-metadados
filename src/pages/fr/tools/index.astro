@@ -1,0 +1,47 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { alternatesFor, localePath } from '../../../i18n/dict';
+import { getContent } from '../../../i18n/content';
+
+const locale = 'fr' as const;
+const content = getContent(locale)!;
+const hub = content.hub;
+const L = (p: string) => localePath(locale, p);
+
+const tools = [
+  { href: L('/tools/remove-image-metadata'), label: hub.labelRemoveImage, text: content.tools.removeImage.lede, icon: 'image' },
+  { href: L('/tools/remove-pdf-metadata'), label: hub.labelRemovePdf, text: content.tools.removePdf.lede, icon: 'pdf' },
+  { href: L('/tools/view-metadata'), label: hub.labelViewMetadata, text: content.tools.viewMetadata.lede, icon: 'view' },
+];
+---
+
+<Layout title={hub.metaTitle} description={hub.metaDesc} locale={locale} alternates={alternatesFor('/tools')}>
+  <div class="max-w-[76rem] mx-auto px-6 lg:px-16">
+    <section class="pt-16 lg:pt-24 pb-12" data-reveal>
+      <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-dim">{hub.h1}</p>
+      <h1 class="font-sans font-bold text-[44px] leading-[48px] sm:text-[52px] sm:leading-[52px] tracking-tight text-ink mt-5 max-w-3xl">{hub.h1}</h1>
+      <p class="font-serif text-[17px] leading-[26px] text-muted mt-5 max-w-2xl">{hub.lede}</p>
+    </section>
+
+    <section class="border-t border-hairline pb-4">
+      {tools.map((t, i) => (
+        <a href={t.href} class="group flex items-start gap-6 sm:gap-10 py-8 border-b border-hairline" data-reveal>
+          <span class="font-serif text-2xl text-dim shrink-0 w-10" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-xl font-semibold text-ink">{t.label}</span>
+            <span class="block font-serif text-[17px] leading-[26px] text-muted mt-2 max-w-xl">{t.text}</span>
+          </span>
+          <span class="text-ink shrink-0 transition-transform duration-300 group-hover:translate-x-1.5 text-xl leading-none mt-1" aria-hidden="true">→</span>
+        </a>
+      ))}
+    </section>
+
+    <section class="py-24 flex flex-col sm:flex-row sm:items-end justify-between gap-8" data-reveal>
+      <div>
+        <h2 class="font-serif text-4xl leading-[45px] tracking-tight text-ink max-w-xl">{hub.labelRemoveImage}</h2>
+        <p class="font-serif text-[17px] leading-[26px] text-muted mt-4 max-w-xl">{content.tools.removeImage.lede}</p>
+      </div>
+      <a href={L('/tools/remove-image-metadata')} class="btn-pill shrink-0">{hub.labelRemoveImage}<span class="btn-arrow" aria-hidden="true">→</span></a>
+    </section>
+  </div>
+</Layout>

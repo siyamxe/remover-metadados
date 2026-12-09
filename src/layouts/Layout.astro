@@ -1,0 +1,218 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import I18n from '../components/I18n.astro';
+import { HTML_LANG, OG_LOCALE, LOCALES, type Locale } from '../i18n/dict';
+import { EN_CHROME, getContent } from '../i18n/content';
+import '@fontsource-variable/inter';
+import '@fontsource/fraunces/300.css';
+import '@fontsource/fraunces/400.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+  ogType?: string;
+  ogImage?: string;
+  locale?: Locale;
+  alternates?: Record<Locale, string> | null;
+}
+
+const {
+  title,
+  description = 'Remove metadata from images and PDFs free, in your browser. No upload, no sign up, files never leave your device.',
+  canonical,
+  ogType = 'website',
+  ogImage,
+  locale = 'pt',
+  alternates = null,
+} = Astro.props;
+
+const brand = locale === 'en' ? EN_CHROME.brand : getContent(locale)?.chrome.brand ?? EN_CHROME.brand;
+const pageTitle = title.includes(brand) ? title : `${title} · ${brand}`;
+const canonicalURL = canonical ?? new URL(Astro.url.pathname, Astro.site).toString();
+const ogImageURL = ogImage ?? new URL('/og.png', Astro.site).toString();
+const GTM_ID = 'GTM-MN4R7SQD';
+---
+
+<!doctype html>
+<html lang={HTML_LANG[locale]}>
+  <head>
+    <!-- Google Tag Manager --><script is:inline set:html={`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`} /><!-- End Google Tag Manager -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    {alternates && LOCALES.map((l) => (
+      <link rel="alternate" hreflang={HTML_LANG[l]} href={new URL(alternates[l], Astro.site).toString()} />
+    ))}
+    {alternates && (
+      <link rel="alternate" hreflang="x-default" href={new URL(alternates.pt, Astro.site).toString()} />
+    )}
+    <meta name="robots" content="index, follow" />
+    <meta property="og:locale" content={OG_LOCALE[locale]} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:site_name" content={brand} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#faf7f0" />
+    <slot name="head" />
+    <style is:global>
+      :root {
+        --canvas: 250 247 240;
+        --surface: 245 241 232;
+        --card: 255 253 248;
+        --ink: 17 17 17;
+        --muted: 97 91 77;
+        --dim: 138 130 113;
+        --border: 213 203 178;
+        --hairline: 230 221 201;
+        --strong: 184 171 140;
+        --cta: 17 17 17;
+        --oncta: 250 247 240;
+        --paper: #faf7f0;
+        --paper-deep: #f5f1e8;
+        --line: #e6ddc9;
+        --line-strong: #d5cbb2;
+        color-scheme: light;
+      }
+      html { scroll-behavior: smooth; }
+      body { background: var(--paper); }
+      h1, h2, h3 { letter-spacing: -0.01em; }
+      :focus-visible { outline: 2px solid #111111; outline-offset: 3px; border-radius: 2px; }
+
+      /* Anthropic v5 shared pieces: dark pill button with sliding
+         arrow, underline-slide secondary, ruled links. */
+      .btn-pill {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        border-radius: 9999px; padding: 0.75rem 1.5rem;
+        background: #111111; color: #faf7f0;
+        font-size: 0.875rem; font-weight: 600; line-height: 1;
+        transition: transform 0.25s ease, background-color 0.25s ease;
+      }
+      .btn-pill:hover { transform: translateY(-2px) scale(1.02); background: #2b2b2b; }
+      .btn-pill:active { transform: translateY(0) scale(1); }
+      .btn-pill:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+      .btn-pill .btn-arrow { display: inline-block; transition: transform 0.25s ease; }
+      .btn-pill:hover .btn-arrow { transform: translateX(4px); }
+      .btn-ghost {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        border-radius: 9999px; padding: 0.625rem 1.25rem;
+        border: 1px solid var(--line-strong); background: transparent; color: #111111;
+        font-size: 0.875rem; font-weight: 500; line-height: 1;
+        transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+      }
+      .btn-ghost:hover { border-color: #111111; background: #fffdf8; transform: translateY(-1px); }
+      .link-slide {
+        background-image: linear-gradient(currentColor, currentColor);
+        background-size: 0% 1px; background-repeat: no-repeat; background-position: 0 100%;
+        transition: background-size 0.3s ease; padding-bottom: 2px;
+      }
+      .link-slide:hover { background-size: 100% 1px; }
+      a.u-link { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #b8ab8c; }
+      a.u-link:hover { text-decoration-color: #111111; }
+
+      /* Calm fade-up on scroll, staggered 80ms by --d. */
+      [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s ease; transition-delay: var(--d, 0ms); }
+      [data-reveal].is-visible { opacity: 1; transform: none; }
+
+      /* Custom cursor: small dot plus trailing ring, lerp follow.
+         The overlay never receives pointer events, so native clicking,
+         text selection and keyboard navigation are untouched. Only
+         enabled on fine pointers, never on touch or reduced motion. */
+      #mr-cursor-dot, #mr-cursor-ring { display: none; }
+      @media (pointer: fine) {
+        html.cursor-on #mr-cursor-dot, html.cursor-on #mr-cursor-ring {
+          display: block; position: fixed; top: 0; left: 0; z-index: 9999;
+          pointer-events: none; border-radius: 9999px; mix-blend-mode: difference;
+        }
+        html.cursor-on #mr-cursor-dot { width: 6px; height: 6px; background: #faf7f0; transform: translate(-50%, -50%); }
+        html.cursor-on #mr-cursor-ring {
+          width: 32px; height: 32px; border: 1px solid rgba(250, 247, 240, 0.9);
+          transform: translate(-50%, -50%);
+          transition: width 0.25s ease, height 0.25s ease, opacity 0.25s ease;
+        }
+        html.cursor-on #mr-cursor-ring.is-hover { width: 56px; height: 56px; }
+        html.cursor-on, html.cursor-on a, html.cursor-on button, html.cursor-on [role="button"],
+        html.cursor-on input, html.cursor-on select, html.cursor-on textarea,
+        html.cursor-on summary, html.cursor-on label { cursor: none; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        [data-reveal] { opacity: 1; transform: none; transition: none; }
+        .btn-pill, .btn-ghost, .link-slide, .btn-pill .btn-arrow { transition: none; }
+        #mr-cursor-dot, #mr-cursor-ring { display: none !important; }
+      }
+    </style>
+  </head>
+  <body class="relative min-h-screen flex flex-col overflow-x-clip bg-canvas font-sans text-ink antialiased selection:bg-ink selection:text-oncta">
+    <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <div id="mr-cursor-ring" aria-hidden="true"></div>
+    <div id="mr-cursor-dot" aria-hidden="true"></div>
+    <Header locale={locale} alternates={alternates} />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <I18n fixedLang={locale} />
+    <script is:inline>
+      (function () {
+        /* Fade-up on scroll, staggered 80ms within each group. */
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var items = document.querySelectorAll('[data-reveal]');
+        if (reduce || !('IntersectionObserver' in window)) {
+          items.forEach(function (el) { el.classList.add('is-visible'); });
+        } else {
+          var groups = {};
+          items.forEach(function (el) {
+            var g = el.closest('section, footer, header, div') || document.body;
+            var key = g.dataset ? (g.dataset.revealGroup || (g.dataset.revealGroup = String(Math.random()))) : 'x';
+            groups[key] = (groups[key] || 0) + 1;
+            el.style.setProperty('--d', ((groups[key] - 1) * 80) + 'ms');
+          });
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+            });
+          }, { threshold: 0.12 });
+          items.forEach(function (el) { io.observe(el); });
+        }
+        /* Custom cursor: dot follows instantly, ring lerps behind.
+           Disabled on touch and reduced motion. pointer-events none
+           on both nodes, so clicks and selection pass through. */
+        var fine = window.matchMedia('(pointer: fine)').matches;
+        if (!fine || reduce) return;
+        var dot = document.getElementById('mr-cursor-dot');
+        var ring = document.getElementById('mr-cursor-ring');
+        if (!dot || !ring) return;
+        document.documentElement.classList.add('cursor-on');
+        var mx = -100, my = -100, rx = -100, ry = -100;
+        document.addEventListener('mousemove', function (e) {
+          mx = e.clientX; my = e.clientY;
+          dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+        }, { passive: true });
+        (function loop() {
+          rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16;
+          ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+          requestAnimationFrame(loop);
+        })();
+        document.addEventListener('mouseover', function (e) {
+          var t = e.target;
+          var hot = t && t.closest ? t.closest('a, button, [role="button"], input, select, textarea, summary, label, #mrDropzone') : null;
+          ring.classList.toggle('is-hover', !!hot);
+        }, { passive: true });
+      })();
+    </script>
+  </body>
+</html>

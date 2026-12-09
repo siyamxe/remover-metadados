@@ -1,0 +1,32 @@
+---
+/**
+ * HowTo, v5 Anthropic: an editorial numbered list, not tabs.
+ * Category label, display title, thin divider, then one ruled
+ * column per step: serif number, short sans label, reading text.
+ * Callers pass the steps and short tab labels; labels become the
+ * step titles.
+ */
+interface Props {
+  title: string;
+  steps: string[];
+  labels: string[];
+  id?: string;
+  kicker?: string;
+}
+const { title, steps, labels, id, kicker = '' } = Astro.props;
+---
+
+<section class="py-24" id={id} data-reveal>
+  {kicker && <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-dim">{kicker}</p>}
+  <h2 class="font-serif text-4xl leading-[45px] tracking-tight text-ink mt-3 max-w-2xl">{title}</h2>
+  <div class="border-t border-hairline mt-8"></div>
+  <ol class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-16 gap-y-10 mt-10">
+    {steps.map((s, i) => (
+      <li>
+        <p class="font-serif text-2xl text-dim" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+        <h3 class="text-base font-semibold text-ink mt-3">{labels[i] ?? ''}</h3>
+        <p class="text-sm text-muted leading-relaxed mt-2" set:html={s} />
+      </li>
+    ))}
+  </ol>
+</section>

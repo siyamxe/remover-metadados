@@ -1,0 +1,44 @@
+---
+/**
+ * Faq, v5 Anthropic: serif editorial heading, thin 1px rules between
+ * questions, native <details> so it works with no JavaScript.
+ * Keeps FAQPage JSON-LD.
+ */
+interface Props {
+  items: { q: string; a: string }[];
+  sub?: string;
+  asPageTitle?: boolean;
+  heading?: string;
+  id?: string;
+}
+const { items, sub, asPageTitle = false, heading = 'Frequently Asked Questions', id } = Astro.props;
+const Heading = asPageTitle ? 'h1' : 'h2';
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((it) => ({
+    '@type': 'Question',
+    name: it.q,
+    acceptedAnswer: { '@type': 'Answer', text: it.a.replace(/<[^>]+>/g, '') },
+  })),
+};
+---
+
+<section class="py-24" id={id} data-reveal>
+  <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+  <div class="max-w-2xl">
+    <Heading class="font-serif text-4xl leading-[45px] tracking-tight text-ink">{heading}</Heading>
+    {sub && <p class="font-serif text-[17px] leading-[26px] text-muted mt-3">{sub}</p>}
+  </div>
+  <div class="max-w-3xl divide-y divide-hairline mt-10 border-t border-hairline">
+    {items.map((it) => (
+      <details class="faq-item group">
+        <summary class="flex items-center justify-between gap-4 py-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+          <span class="font-semibold text-[1.05rem] text-left text-ink">{it.q}</span>
+          <svg class="shrink-0 text-dim transition-transform duration-200 group-open:rotate-180" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p class="font-serif text-[17px] leading-[26px] text-muted pb-6 pr-8">{it.a}</p>
+      </details>
+    ))}
+  </div>
+</section>

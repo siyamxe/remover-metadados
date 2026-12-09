@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import MetadataTool from '../../../components/MetadataTool.astro';
+import { getContent } from '../../../i18n/content';
+
+const locale = 'fr' as const;
+const tool = getContent(locale)!.tools.viewMetadata;
+---
+
+<ToolPage locale={locale} path="/tools/view-metadata" tool={tool} variant="view">
+  <MetadataTool mode="view" locale={locale} removerHref="/fr/tools/remove-image-metadata" />
+</ToolPage>

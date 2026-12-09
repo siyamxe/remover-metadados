@@ -1,0 +1,25 @@
+---
+/**
+ * I18n runtime, fixed mode only. Every Phase 1 page is server rendered in
+ * its own locale, so there is no client side string swap. This component
+ * only sets the language picker value and exposes a __icT fallback for
+ * tool components that expect it.
+ */
+interface Props {
+  fixedLang?: string;
+}
+const { fixedLang } = Astro.props;
+---
+<script is:inline set:html={`window.__icFixedLang = ${JSON.stringify(fixedLang ?? null)};`}></script>
+<script is:inline>
+  (function () {
+    "use strict";
+    var FIXED = window.__icFixedLang || null;
+    window.__icT = function (key) { return key; };
+    window.__icLang = function () { return FIXED || "pt"; };
+    window.__icApplyLang = function () {};
+    if (!FIXED) return;
+    var sel = document.getElementById("langSelect");
+    if (sel) sel.value = FIXED;
+  })();
+</script>

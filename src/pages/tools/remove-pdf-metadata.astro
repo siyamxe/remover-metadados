@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+import MetadataTool from '../../components/MetadataTool.astro';
+import { getContent } from '../../i18n/content';
+
+const locale = 'pt' as const;
+const tool = getContent(locale)!.tools.removePdf;
+---
+
+<ToolPage locale={locale} path="/tools/remove-pdf-metadata" tool={tool} variant="pdf">
+  <MetadataTool mode="pdf" locale={locale} />
+</ToolPage>

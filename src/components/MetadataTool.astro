@@ -1,0 +1,1108 @@
+---
+/**
+ * MetadataTool: view or remove metadata, fully client side.
+ * v5 Anthropic skin, engine unchanged from v4p. One flow only:
+ * drop a file, see what is inside, press one Process button,
+ * watch the staged progress bar and step checklist, download
+ * the clean file. No presets, no format picker, no filename
+ * customiser, no share or feedback. Per field toggles, preserve
+ * quality, backup JSON. Flat paper dropzone, what is in your
+ * file panel, success box.
+ * Image mode: byte level JPEG / PNG / WebP cleaning, no canvas
+ * redraw, so pixels and quality are untouched. PDF mode: pdf-lib
+ * info dict plus XMP stream removal. View mode: report only,
+ * plus a link to the remover. Files never leave the device.
+ * Single file at a time, max 25 MB, 3 free files per day.
+ */
+import type { Locale } from '../i18n/dict';
+import { MR } from '../i18n/toolui';
+
+interface Props {
+  mode: 'image' | 'pdf' | 'view';
+  locale?: Locale;
+  removerHref?: string;
+}
+
+const { mode, locale = 'en', removerHref } = Astro.props;
+const s = MR[locale] ?? MR.en;
+
+const ACCEPT: Record<string, string> = {
+  image: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
+  pdf: 'application/pdf,.pdf',
+  view: 'image/jpeg,image/png,image/webp,application/pdf,video/mp4,video/quicktime,.jpg,.jpeg,.png,.webp,.pdf,.mp4,.mov',
+};
+const accept = ACCEPT[mode];
+const formats = mode === 'pdf' ? s.fmtPdf : mode === 'view' ? s.fmtView : s.fmtImage;
+const blueBtn = 'btn-pill';
+const ghostBtn = 'btn-ghost';
+const toggles = [
+  { id: 'mrTglExif', key: 'exif', label: s.toggleExif, sub: s.toggleExifSub },
+  { id: 'mrTglXmp', key: 'xmp', label: s.toggleXmp, sub: s.toggleXmpSub },
+  { id: 'mrTglIptc', key: 'iptc', label: s.toggleIptc, sub: s.toggleIptcSub },
+  { id: 'mrTglIcc', key: 'icc', label: s.toggleIcc, sub: s.toggleIccSub },
+];
+---
+
+<div id="mrTool" data-mode={mode} class="w-full">
+  <!-- Dropzone -->
+  <div id="mrDropzone" class="border-2 border-dashed border-strong rounded-lg bg-card px-5 pt-10 pb-9 text-center cursor-pointer transition-colors hover:border-accent focus:outline-none focus:border-accent" tabindex="0" role="button" aria-label={s.select}>
+    <div class="w-14 h-14 mx-auto mb-4 rounded-lg bg-cta text-oncta grid place-items-center">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+    </div>
+    <h2 class="text-lg sm:text-xl font-bold tracking-tight mb-1 text-ink">{s.dzTitle}</h2>
+    <p class="text-sm text-muted font-medium">{formats}</p>
+    <p class="mt-1 text-xs text-muted">{s.dropHint}</p>
+    <div class="mt-6">
+      <button id="mrPickBtn" type="button" class={blueBtn}>{s.select}</button>
+    </div>
+    <p class="mt-5 text-xs text-muted">{s.dzSub}</p>
+    <input type="file" id="mrFileInput" accept={accept} hidden />
+  </div>
+
+  <!-- Trust badges -->
+  <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
+    <span class="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-card px-3 py-1 text-xs font-medium text-muted">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8V11c0 4.6-3 7.7-7 9.2C8 18.7 5 15.6 5 11V5.8L12 3Z"/><path d="m9 11.2 2.1 2.1L15.4 9"/></svg>
+      {s.badgeNoUpload}
+    </span>
+    <span class="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-card px-3 py-1 text-xs font-medium text-muted">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2e6b3c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      {s.badgePixel}
+    </span>
+    <span class="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-card px-3 py-1 text-xs font-medium text-muted">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+      {s.badgeInstant}
+    </span>
+  </div>
+
+  <!-- Daily counter -->
+  <div class={mode === 'view' ? 'hidden' : 'mt-4 text-center'}>
+    <p id="mrCounter" class="text-xs text-muted font-medium">0/3 {s.counterToday}</p>
+    <p id="mrLimitMsg" class="hidden mt-1 text-xs text-[#8a3b22]">{s.limitReached}</p>
+  </div>
+
+  <!-- Error -->
+  <div id="mrError" class="hidden mt-4 px-4 py-3 rounded-xl bg-[#fdf0ec] border border-[#e8c9bd] text-sm text-[#8a3b22]" role="alert"></div>
+
+  <!-- File card -->
+  <div id="mrFileInfo" class="mr-filecard hidden mt-4 rounded-lg border border-hairline bg-card p-4 transition-all duration-300">
+    <div class="flex gap-4 items-start">
+      <div class="shrink-0 w-20 h-20 rounded-xl overflow-hidden bg-surface border border-hairline grid place-items-center">
+        <img id="mrThumb" class="hidden w-full h-full object-cover" alt="" />
+        <div id="mrThumbPdf" class="hidden text-center text-muted">
+          <svg class="mx-auto mb-1" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span class="block text-xs font-semibold">PDF</span>
+        </div>
+      </div>
+      <div class="min-w-0 flex-1">
+        <span class="block text-[0.72rem] text-muted font-medium">{s.fileName}</span>
+        <b id="mrFileName" class="font-mono text-[0.98rem] font-semibold break-all text-ink"></b>
+        <span class="block mt-2 text-[0.72rem] text-muted font-medium">{s.fileSize}</span>
+        <b id="mrFileSize" class="font-mono text-[0.98rem] font-semibold text-ink"></b>
+      </div>
+      <button id="mrClearBtn" type="button" class={ghostBtn}>{s.clear}</button>
+    </div>
+    <div id="mrScanState" class="hidden mt-4">
+      <p class="text-xs font-medium text-muted mb-2">{s.readingFile}</p>
+      <div class="h-1.5 rounded-full bg-surface overflow-hidden"><div class="mr-scan-bar h-full w-1/3 rounded-full bg-cta"></div></div>
+    </div>
+    <p id="mrFoundCountLine" class="hidden mt-3 text-sm text-muted"><b id="mrFoundCount" class="font-mono font-semibold text-ink">0</b> {s.fieldsFound}</p>
+  </div>
+
+  <!-- What is in your file -->
+  <div id="mrFoundWrap" class="hidden mt-4 rounded-lg border border-hairline bg-card p-4 sm:p-5">
+    <h3 class="text-base font-semibold text-ink">{s.whatsInFile}</h3>
+    <p class="mt-1 text-sm text-muted">{s.whatsInFileSub}</p>
+    <p id="mrC2paWarn" class="hidden mt-3 text-sm text-[#8a3b22] bg-[#fdf0ec] border border-[#e8c9bd] rounded-lg px-4 py-3">{s.c2paWarn}</p>
+    <p id="mrGpsWarn" class="hidden mt-3 text-sm text-[#8a3b22] bg-[#fdf0ec] border border-[#e8c9bd] rounded-lg px-4 py-3">{s.gpsWarn}</p>
+    <table class="w-full text-sm mt-2">
+      <tbody id="mrFoundTable"></tbody>
+    </table>
+    <p id="mrFoundEmpty" class="hidden text-sm text-muted">{s.foundEmpty}</p>
+    <p id="mrNoMeta" class="hidden text-sm text-muted mt-2">{s.noMetadata}</p>
+    <p id="mrOrientation" class="hidden mt-3 text-sm text-[#6b5518] bg-[#faf3e3] border border-[#e3d3a8] rounded-lg px-4 py-3">{s.orientationNote}</p>
+    <p id="mrVideoNote" class="hidden mt-3 text-sm text-muted bg-surface border border-hairline rounded-xl px-4 py-3">{s.videoNote}</p>
+  </div>
+
+  <!-- What to remove: per field toggles -->
+  <div id="mrTogglesWrap" class="hidden mt-4 rounded-lg border border-hairline bg-card p-4 sm:p-5">
+    <h3 class="text-base font-semibold text-ink">{s.whatToRemove}</h3>
+    <p class="mt-1 text-sm text-muted">{s.whatToRemoveSub}</p>
+    <label class="flex items-center justify-between gap-4 py-3 border-b border-hairline cursor-pointer">
+      <span class="text-sm font-semibold text-ink">{s.removeAllLabel}</span>
+      <span class="relative inline-flex shrink-0">
+        <input id="mrRemoveAll" type="checkbox" checked class="peer sr-only" />
+        <span class="block w-11 h-6 rounded-full bg-[#ddd5c2] peer-checked:bg-accent transition-colors"></span>
+        <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform peer-checked:translate-x-5"></span>
+      </span>
+    </label>
+    {toggles.map((t) => (
+      <label class="flex items-center justify-between gap-4 py-3 border-b border-hairline last:border-0 cursor-pointer" data-toggle-row={t.key}>
+        <span>
+          <span class="block text-sm font-medium text-ink">{t.label}</span>
+          <span class="block mt-0.5 text-xs text-muted">{t.sub}</span>
+        </span>
+        <span class="relative inline-flex shrink-0">
+          <input id={t.id} type="checkbox" checked data-toggle={t.key} class="peer sr-only" />
+          <span class="block w-11 h-6 rounded-full bg-[#ddd5c2] peer-checked:bg-accent transition-colors"></span>
+          <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform peer-checked:translate-x-5"></span>
+        </span>
+      </label>
+    ))}
+    {mode === 'image' && (
+      <label class="flex items-start gap-2.5 cursor-pointer pt-3 mt-2 border-t border-hairline">
+        <input id="mrPreserve" type="checkbox" checked class="mt-1 accent-[#111111]" />
+        <span>
+          <span class="block text-sm font-medium text-ink">{s.preserveLabel}</span>
+          <span class="block mt-0.5 text-xs text-muted">{s.preserveNote}</span>
+        </span>
+      </label>
+    )}
+  </div>
+  <!-- Clean action -->
+  <div id="mrCleanWrap" class="hidden mt-4">
+    {mode !== 'view' && (
+      <button id="mrCleanBtn" type="button" class={'w-full ' + blueBtn + ' py-3 text-base'}>{s.cleanBtn}</button>
+    )}
+    {mode === 'view' && removerHref && (
+      <a href={removerHref} class={'w-full ' + blueBtn + ' py-3 text-base'}>{s.viewBtn}</a>
+    )}
+  </div>
+
+  <!-- Processing: animated bar + step checklist -->
+  <div id="mrProgressWrap" class="hidden mt-4 rounded-lg border border-hairline bg-card p-4 sm:p-5" aria-live="polite">
+    <div class="flex items-center justify-between gap-3">
+      <span class="text-sm font-semibold text-ink">{s.processing}</span>
+      <span id="mrProgressPct" class="font-mono text-sm font-semibold text-ink">0%</span>
+    </div>
+    <div class="mt-3 h-2 rounded-full bg-surface overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mrProgressBar">
+      <div id="mrProgressFill" class="mr-progress-fill h-full w-0 rounded-full bg-cta"></div>
+    </div>
+    <ol class="mt-4 space-y-2">
+      <li data-step="0" class="mr-step flex items-center gap-3 text-sm text-muted"><span class="mr-step-dot">1</span><span>{s.stepRead}</span></li>
+      <li data-step="1" class="mr-step flex items-center gap-3 text-sm text-muted"><span class="mr-step-dot">2</span><span>{s.stepFind}</span></li>
+      <li data-step="2" class="mr-step flex items-center gap-3 text-sm text-muted"><span class="mr-step-dot">3</span><span>{s.stepStrip}</span></li>
+      <li data-step="3" class="mr-step flex items-center gap-3 text-sm text-muted"><span class="mr-step-dot">4</span><span>{s.stepVerify}</span></li>
+      <li data-step="4" class="mr-step flex items-center gap-3 text-sm text-muted"><span class="mr-step-dot">5</span><span>{s.stepReady}</span></li>
+    </ol>
+  </div>
+
+  <!-- After cleaning -->
+  <div id="mrAfterWrap" class="hidden mt-4 rounded-lg border border-hairline bg-card p-4 sm:p-5">
+    <div id="mrSuccessBox" class="mr-success rounded-xl bg-successbg border border-[#c8d8c2] px-4 py-3">
+      <h3 class="text-base font-semibold text-success">{s.successTitle}</h3>
+      <p id="mrStatus" class="text-sm text-success"></p>
+    </div>
+    <div class="flex flex-wrap gap-x-6 gap-y-1 mt-3 text-sm">
+      <span class="text-muted">{s.beforeLabel} <b id="mrBeforeCount" class="font-mono text-[0.98rem] font-semibold text-ink">0</b></span>
+      <span class="text-muted">{s.afterLabel} <b id="mrAfterCount" class="font-mono text-[0.98rem] font-semibold text-success">0</b></span>
+    </div>
+    <table class="w-full text-sm mt-2">
+      <tbody id="mrAfterTable"></tbody>
+    </table>
+    <p id="mrRemovedEmpty" class="hidden text-sm text-muted mt-2">{s.removedEmpty}</p>
+
+    <div class="mr-reveal flex flex-wrap gap-3 mt-5">
+      <button id="mrDownloadBtn" type="button" class={blueBtn + ' py-3 flex-1'}>{s.download}</button>
+      <button id="mrBackupBtn" type="button" class={ghostBtn + ' py-3'}>{s.backupBtn}</button>
+    </div>
+    <p class="mt-3 text-xs text-muted">{s.backupText}</p>
+    <div class="mt-4">
+      <button id="mrAgainBtn" type="button" class={ghostBtn}>{s.clear}</button>
+    </div>
+  </div>
+
+  <p class="mt-4 text-xs text-muted text-center">{s.limitNote}</p>
+</div>
+
+<style>
+  #mrTool button, #mrTool input[type="checkbox"] { transition: opacity .25s ease, border-color .25s ease, background-color .25s ease, transform .25s ease; }
+  #mrDropzone { transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease; }
+  
+  .mr-progress-fill { transition: width .45s ease; position: relative; overflow: hidden; }
+  .mr-progress-fill::after { content: ""; position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .55), transparent); animation: mr-shimmer 1.1s ease-in-out infinite; }
+  .mr-scan-bar { animation: mr-scan 1.1s ease-in-out infinite; }
+  @keyframes mr-shimmer { from { transform: translateX(-110%); } to { transform: translateX(240%); } }
+  @keyframes mr-scan { 0% { transform: translateX(-10%); } 50% { transform: translateX(210%); } 100% { transform: translateX(-10%); } }
+  .mr-step-dot { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; flex-shrink: 0; border-radius: 9999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: .75rem; font-weight: 600; transition: all .3s ease; }
+  .mr-step.is-active { color: var(--ink); }
+  .mr-step.is-active .mr-step-dot { border-color: var(--cta); background: var(--cta); color: var(--oncta); animation: mr-pulse 1s ease-in-out infinite; }
+  .mr-step.is-done { color: var(--ink); }
+  .mr-step.is-done .mr-step-dot { border-color: #2e6b3c; background: #2e6b3c; color: #fff; }
+  @keyframes mr-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(17 17 17 / .25); } 50% { box-shadow: 0 0 0 5px rgb(17 17 17 / 0); } }
+  .mr-filecard.is-done { border-color: #2e6b3c; }
+  .mr-success { animation: mr-pop .5s ease; }
+  @keyframes mr-pop { 0% { transform: scale(.98); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .mr-reveal { animation: mr-fade-slide .55s ease both; }
+  @keyframes mr-fade-slide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .mr-progress-fill::after, .mr-scan-bar, .mr-step.is-active .mr-step-dot, .mr-success, .mr-reveal { animation: none !important; }
+    #mrTool button, #mrDropzone { transition: none !important; }
+  }
+</style>
+
+<script type="application/json" id="mrStrings" set:html={JSON.stringify(s)}></script>
+
+<script>
+  import { PDFDocument, PDFName } from 'pdf-lib';
+
+  /* PURE PARSERS START: byte level JPEG / PNG / WebP parse and clean.
+     No DOM access in this block, so it can be unit tested in isolation.
+     Cleaners take an opts object { exif, xmp, iptc, icc } (all true by
+     default) so the per field toggles can keep one segment while
+     stripping the others. */
+  function u16be(b, o) { return (b[o] << 8) | b[o + 1]; }
+  function u32be(b, o) { return ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0; }
+  function u16le(b, o) { return b[o] | (b[o + 1] << 8); }
+  function u32le(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+  function ascii(b, o, len) {
+    let s = '';
+    for (let i = 0; i < len; i++) { const c = b[o + i]; if (!c) break; s += String.fromCharCode(c); }
+    return s;
+  }
+  function latin1(b, o, len) {
+    let s = '';
+    for (let i = 0; i < len; i++) s += String.fromCharCode(b[o + i]);
+    return s;
+  }
+  function startsWith(b, o, str) {
+    for (let i = 0; i < str.length; i++) { if (b[o + i] !== str.charCodeAt(i)) return false; }
+    return true;
+  }
+  function addField(fields, field, value) {
+    const v = String(value == null ? '' : value).trim();
+    if (v) fields.push({ field, value: v });
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function allOpts(opts) {
+    return { exif: !opts || opts.exif !== false, xmp: !opts || opts.xmp !== false, iptc: !opts || opts.iptc !== false, icc: !opts || opts.icc !== false };
+  }
+
+  function parseTiff(tiff, fields) {
+    if (tiff.length < 8) return 1;
+    const little = tiff[0] === 0x49 && tiff[1] === 0x49;
+    const big = tiff[0] === 0x4d && tiff[1] === 0x4d;
+    if (!little && !big) return 1;
+    const dv = new DataView(tiff.buffer, tiff.byteOffset, tiff.byteLength);
+    const r16 = (o) => dv.getUint16(o, little);
+    const r32 = (o) => dv.getUint32(o, little);
+    if (r16(2) !== 42) return 1;
+    const TYPE_SIZE = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8 };
+    let orientation = 1;
+    let gpsOffset = 0;
+    function readValues(e) {
+      const type = r16(e + 2);
+      const count = r32(e + 4);
+      const size = (TYPE_SIZE[type] || 1) * count;
+      const off = size <= 4 ? e + 8 : r32(e + 8);
+      if (off < 0 || off + size > tiff.length) return null;
+      return { type, count, off };
+    }
+    function asciiVal(v) {
+      let s = '';
+      for (let i = 0; i < v.count; i++) { const c = tiff[v.off + i]; if (!c) break; s += String.fromCharCode(c); }
+      return s.trim();
+    }
+    function numVal(v, i) {
+      if (v.type === 3) return r16(v.off + i * 2);
+      if (v.type === 4 || v.type === 9) return r32(v.off + i * 4);
+      return tiff[v.off + i];
+    }
+    function ratVal(v, i) {
+      const num = r32(v.off + i * 8);
+      const den = r32(v.off + i * 8 + 4);
+      return den ? num / den : 0;
+    }
+    function dms(a) { return (a[0] + a[1] / 60 + a[2] / 3600).toFixed(5); }
+    function parseIfd(ifdOff, isGps) {
+      if (ifdOff < 0 || ifdOff + 2 > tiff.length) return;
+      const count = r16(ifdOff);
+      const gps = { latRef: '', lat: null, lonRef: '', lon: null };
+      for (let i = 0; i < count; i++) {
+        const e = ifdOff + 2 + i * 12;
+        if (e + 12 > tiff.length) break;
+        const tag = r16(e);
+        const v = readValues(e);
+        if (!v) continue;
+        if (isGps) {
+          if (tag === 0x0001) gps.latRef = asciiVal(v);
+          else if (tag === 0x0002) gps.lat = [ratVal(v, 0), ratVal(v, 1), ratVal(v, 2)];
+          else if (tag === 0x0003) gps.lonRef = asciiVal(v);
+          else if (tag === 0x0004) gps.lon = [ratVal(v, 0), ratVal(v, 1), ratVal(v, 2)];
+        } else if (tag === 0x010e) addField(fields, 'Image description', asciiVal(v));
+        else if (tag === 0x010f) addField(fields, 'Camera make', asciiVal(v));
+        else if (tag === 0x0110) addField(fields, 'Camera model', asciiVal(v));
+        else if (tag === 0x0112) { orientation = numVal(v, 0) || 1; addField(fields, 'Orientation', String(orientation)); }
+        else if (tag === 0x0131) addField(fields, 'Software', asciiVal(v));
+        else if (tag === 0x0132) addField(fields, 'Date taken', asciiVal(v));
+        else if (tag === 0x013b) addField(fields, 'Artist', asciiVal(v));
+        else if (tag === 0x8825) gpsOffset = numVal(v, 0);
+      }
+      if (isGps) {
+        if (gps.lat && gps.latRef) addField(fields, 'GPS latitude', dms(gps.lat) + ' ' + gps.latRef);
+        if (gps.lon && gps.lonRef) addField(fields, 'GPS longitude', dms(gps.lon) + ' ' + gps.lonRef);
+      }
+    }
+    parseIfd(r32(4), false);
+    if (gpsOffset) parseIfd(gpsOffset, true);
+    return orientation;
+  }
+
+  function parseJpeg(bytes) {
+    const fields = [];
+    const kinds = { exif: false, xmp: false, iptc: false, icc: false };
+    let orientation = 1;
+    if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Error('not jpeg');
+    let pos = 2;
+    while (pos + 1 < bytes.length) {
+      if (bytes[pos] !== 0xff) break;
+      let j = pos;
+      while (j < bytes.length && bytes[j] === 0xff) j++;
+      if (j >= bytes.length) break;
+      const marker = bytes[j];
+      if (marker === 0xd8) { pos = j + 1; continue; }
+      if (marker === 0xd9 || marker === 0xda) break;
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { pos = j + 1; continue; }
+      if (j + 2 >= bytes.length) break;
+      const len = u16be(bytes, j + 1);
+      if (len < 2 || j + 1 + len > bytes.length) break;
+      const dataStart = j + 3;
+      const dataLen = len - 2;
+      if (marker === 0xe1) {
+        if (startsWith(bytes, dataStart, 'Exif\0\0')) {
+          kinds.exif = true;
+          const before = fields.length;
+          try {
+            const tiff = bytes.slice(dataStart + 6, dataStart + dataLen);
+            orientation = parseTiff(tiff, fields) || 1;
+          } catch (e) { /* malformed TIFF: fall through to presence note */ }
+          if (fields.length === before) addField(fields, 'EXIF', 'Present');
+        } else if (startsWith(bytes, dataStart, 'http://ns.adobe.com/xap/1.0/\0')) {
+          kinds.xmp = true;
+          addField(fields, 'XMP', 'Present');
+        }
+      } else if (marker === 0xed) {
+        kinds.iptc = true;
+        addField(fields, 'IPTC', 'Present');
+      } else if (marker === 0xe2) {
+        if (startsWith(bytes, dataStart, 'ICC_PROFILE\0')) {
+          kinds.icc = true;
+          addField(fields, 'ICC profile', 'Present');
+        }
+      }
+      pos = j + 1 + len;
+    }
+    return { fields, orientation, kinds };
+  }
+
+  function cleanJpeg(bytes, opts) {
+    const o = allOpts(opts);
+    const out = [0xff, 0xd8];
+    let pos = 2;
+    while (pos + 1 < bytes.length) {
+      if (bytes[pos] !== 0xff) { for (let k = pos; k < bytes.length; k++) out.push(bytes[k]); break; }
+      let j = pos;
+      while (j < bytes.length && bytes[j] === 0xff) j++;
+      if (j >= bytes.length) break;
+      const marker = bytes[j];
+      if (marker === 0xd8) { out.push(0xff, 0xd8); pos = j + 1; continue; }
+      if (marker === 0xd9) { out.push(0xff, 0xd9); break; }
+      if (marker === 0xda) { for (let k = pos; k < bytes.length; k++) out.push(bytes[k]); break; }
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { out.push(0xff, marker); pos = j + 1; continue; }
+      if (j + 2 >= bytes.length) { for (let k = pos; k < bytes.length; k++) out.push(bytes[k]); break; }
+      const len = u16be(bytes, j + 1);
+      if (len < 2 || j + 1 + len > bytes.length) { for (let k = pos; k < bytes.length; k++) out.push(bytes[k]); break; }
+      const dataStart = j + 3;
+      let strip = false;
+      if (marker === 0xe1) {
+        if (o.exif && startsWith(bytes, dataStart, 'Exif\0\0')) strip = true;
+        if (o.xmp && startsWith(bytes, dataStart, 'http://ns.adobe.com/xap/1.0/\0')) strip = true;
+      } else if (marker === 0xed) {
+        if (o.iptc) strip = true;
+      } else if (marker === 0xe2) {
+        if (o.icc && startsWith(bytes, dataStart, 'ICC_PROFILE\0')) strip = true;
+      }
+      if (!strip) { for (let k = pos; k <= j + len; k++) out.push(bytes[k]); }
+      pos = j + 1 + len;
+    }
+    return new Uint8Array(out);
+  }
+
+  function pngChunkIsXmp(bytes, d, len) {
+    let nul = d;
+    while (nul < d + len && bytes[nul] !== 0) nul++;
+    return latin1(bytes, d, nul - d) === 'XML:com.adobe.xmp';
+  }
+
+  function parsePng(bytes) {
+    const fields = [];
+    const kinds = { exif: false, xmp: false, iptc: false, icc: false };
+    const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    for (let i = 0; i < 8; i++) { if (bytes[i] !== sig[i]) throw new Error('not png'); }
+    let pos = 8;
+    while (pos + 8 <= bytes.length) {
+      const len = u32be(bytes, pos);
+      const type = ascii(bytes, pos + 4, 4);
+      if (len > bytes.length || pos + 12 + len > bytes.length) break;
+      const d = pos + 8;
+      if (type === 'tEXt' || type === 'zTXt' || type === 'iTXt') {
+        let nul = d;
+        while (nul < d + len && bytes[nul] !== 0) nul++;
+        const key = latin1(bytes, d, nul - d) || type;
+        if (type === 'iTXt' && key === 'XML:com.adobe.xmp') {
+          kinds.xmp = true;
+          addField(fields, 'XMP', 'Present');
+        } else {
+          kinds.iptc = true;
+          if (type === 'tEXt') {
+            addField(fields, 'Text ' + key, latin1(bytes, nul + 1, d + len - (nul + 1)));
+          } else if (type === 'zTXt') {
+            addField(fields, 'Text ' + key, 'Compressed text');
+          } else {
+            let p = nul + 1;
+            const flag = bytes[p] || 0;
+            p += 2;
+            while (p < d + len && bytes[p] !== 0) p++;
+            p++;
+            while (p < d + len && bytes[p] !== 0) p++;
+            p++;
+            const txt = flag === 0
+              ? new TextDecoder('utf-8').decode(bytes.slice(p, d + len))
+              : 'Compressed text';
+            addField(fields, 'Text ' + key, txt);
+          }
+        }
+      } else if (type === 'eXIf') {
+        kinds.exif = true;
+        addField(fields, 'EXIF', 'Present');
+      } else if (type === 'iCCP') {
+        kinds.icc = true;
+        addField(fields, 'ICC profile', 'Present');
+      } else if (type === 'tIME') {
+        kinds.exif = true;
+        if (len >= 7) {
+          const y = u16be(bytes, d);
+          const mo = bytes[d + 2];
+          const da = bytes[d + 3];
+          const h = bytes[d + 4];
+          const mi = bytes[d + 5];
+          const se = bytes[d + 6];
+          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          addField(fields, 'Timestamp', da + ' ' + (months[mo - 1] || mo) + ' ' + y + ', ' + pad2(h) + ':' + pad2(mi) + ':' + pad2(se) + ' UTC');
+        }
+      }
+      if (type === 'IEND') break;
+      pos += 12 + len;
+    }
+    return { fields, kinds };
+  }
+
+  function cleanPng(bytes, opts) {
+    const o = allOpts(opts);
+    const out = [];
+    for (let i = 0; i < 8; i++) out.push(bytes[i]);
+    let pos = 8;
+    while (pos + 8 <= bytes.length) {
+      const len = u32be(bytes, pos);
+      const type = ascii(bytes, pos + 4, 4);
+      if (len > bytes.length || pos + 12 + len > bytes.length) { for (let k = pos; k < bytes.length; k++) out.push(bytes[k]); break; }
+      let strip = false;
+      if (type === 'eXIf' || type === 'tIME') strip = o.exif;
+      else if (type === 'iCCP') strip = o.icc;
+      else if (type === 'iTXt' && pngChunkIsXmp(bytes, pos + 8, len)) strip = o.xmp;
+      else if (type === 'tEXt' || type === 'zTXt' || type === 'iTXt') strip = o.iptc;
+      if (!strip) { for (let k = pos; k < pos + 12 + len; k++) out.push(bytes[k]); }
+      if (type === 'IEND') break;
+      pos += 12 + len;
+    }
+    return new Uint8Array(out);
+  }
+
+  function parseWebp(bytes) {
+    const fields = [];
+    const kinds = { exif: false, xmp: false, iptc: false, icc: false };
+    if (bytes.length < 12 || !startsWith(bytes, 0, 'RIFF') || !startsWith(bytes, 8, 'WEBP')) throw new Error('not webp');
+    let pos = 12;
+    while (pos + 8 <= bytes.length) {
+      const type = ascii(bytes, pos, 4);
+      const size = u32le(bytes, pos + 4);
+      if (pos + 8 + size > bytes.length) break;
+      if (type === 'EXIF') { kinds.exif = true; addField(fields, 'EXIF', 'Present'); }
+      else if (type === 'XMP ') { kinds.xmp = true; addField(fields, 'XMP', 'Present'); }
+      else if (type === 'ICCP') { kinds.icc = true; addField(fields, 'ICC profile', 'Present'); }
+      pos += 8 + size + (size & 1);
+    }
+    return { fields, kinds };
+  }
+
+  function cleanWebp(bytes, opts) {
+    const o = allOpts(opts);
+    const chunks = [];
+    let pos = 12;
+    while (pos + 8 <= bytes.length) {
+      const type = ascii(bytes, pos, 4);
+      const size = u32le(bytes, pos + 4);
+      if (pos + 8 + size > bytes.length) break;
+      const total = 8 + size + (size & 1);
+      if ((type === 'EXIF' && o.exif) || (type === 'XMP ' && o.xmp) || (type === 'ICCP' && o.icc)) { pos += total; continue; }
+      let chunk = bytes.slice(pos, pos + total);
+      if (type === 'VP8X' && size >= 1) {
+        chunk = new Uint8Array(chunk);
+        let flags = chunk[8];
+        if (o.exif) flags &= 0xf7; // clear EXIF bit 0x08
+        if (o.xmp) flags &= 0xfb; // clear XMP bit 0x04
+        if (o.icc) flags &= 0xdf; // clear ICC bit 0x20
+        chunk[8] = flags;
+      }
+      chunks.push(chunk);
+      pos += total;
+    }
+    let size = 4;
+    chunks.forEach((c) => { size += c.length; });
+    const out = new Uint8Array(8 + size);
+    out.set([0x52, 0x49, 0x46, 0x46], 0);
+    out[4] = size & 0xff; out[5] = (size >> 8) & 0xff; out[6] = (size >> 16) & 0xff; out[7] = (size >> 24) & 0xff;
+    out.set([0x57, 0x45, 0x42, 0x50], 8);
+    let p = 12;
+    chunks.forEach((c) => { out.set(c, p); p += c.length; });
+    return out;
+  }
+  /* PURE PARSERS END */
+  const root = document.getElementById('mrTool');
+  const mode = root.dataset.mode || 'image';
+  const strings = JSON.parse(document.getElementById('mrStrings').textContent || '{}');
+  const T = (k) => strings[k] || k;
+  const MAX = 25 * 1024 * 1024;
+
+  let currentFile = null;
+  let currentBytes = null;
+  let currentKind = '';
+  let currentKinds = { exif: false, xmp: false, iptc: false, icc: false };
+  let foundFields = [];
+  let backupData = null;
+  let cleanedBytes = null;
+  let cleanedName = '';
+  let cleanedMime = '';
+  let hadOrientation = false;
+  let thumbUrl = null;
+  let dailyCount = 0;
+
+  function el(id) { return document.getElementById(id); }
+  function show(node) { if (node) node.classList.remove('hidden'); }
+  function hide(node) { if (node) node.classList.add('hidden'); }
+  function fmtSize(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+  function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+  function setProgress(pct) {
+    const fill = el('mrProgressFill');
+    const pctEl = el('mrProgressPct');
+    const bar = el('mrProgressBar');
+    if (fill) fill.style.width = pct + '%';
+    if (pctEl) pctEl.textContent = pct + '%';
+    if (bar) bar.setAttribute('aria-valuenow', String(pct));
+  }
+  function setStep(i, state) {
+    const li = document.querySelector('[data-step="' + i + '"]');
+    if (!li) return;
+    const dot = li.querySelector('.mr-step-dot');
+    li.classList.remove('is-active', 'is-done');
+    if (state === 'active') { li.classList.add('is-active'); if (dot) dot.textContent = String(i + 1); }
+    else if (state === 'done') { li.classList.add('is-done'); if (dot) dot.textContent = '\u2713'; }
+    else if (dot) { dot.textContent = String(i + 1); }
+  }
+  function resetSteps() { for (let i = 0; i < 5; i++) setStep(i, ''); setProgress(0); }
+  function animateCount(node, from, to, dur) {
+    if (!node) return;
+    if (from === to) { node.textContent = String(to); return; }
+    const start = Date.now();
+    (function tick() {
+      const t = Math.min(1, (Date.now() - start) / dur);
+      node.textContent = String(Math.round(from + (to - from) * t));
+      if (t < 1) setTimeout(tick, 40);
+    })();
+  }
+  function showError(msg) { const e = el('mrError'); e.textContent = msg; show(e); }
+  function clearError() { const e = el('mrError'); e.textContent = ''; hide(e); }
+  function renderTable(tbody, rows) {
+    tbody.textContent = '';
+    rows.forEach((r) => {
+      const tr = document.createElement('tr');
+      tr.className = 'border-b border-hairline last:border-0';
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.className = 'text-left font-medium text-muted py-2 pr-4 align-top w-40 break-words';
+      th.textContent = r.field;
+      const td = document.createElement('td');
+      td.className = 'py-2 text-ink break-all';
+      td.textContent = r.value;
+      tr.append(th, td);
+      tbody.appendChild(tr);
+    });
+  }
+  function downloadBlob(bytes, name, type) {
+    const blob = new Blob([bytes], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  function cleanName(name, ext) {
+    const dot = name.lastIndexOf('.');
+    const base = dot > 0 ? name.slice(0, dot) : name;
+    return base + '_clean' + ext;
+  }
+
+  async function parsePdf(bytes) {
+    const fields = [];
+    const kinds = { exif: false, xmp: false, iptc: false, icc: false };
+    const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    addField(fields, 'Title', doc.getTitle());
+    addField(fields, 'Author', doc.getAuthor());
+    addField(fields, 'Subject', doc.getSubject());
+    const kw = doc.getKeywords();
+    if (kw) {
+      const kwStr = Array.isArray(kw) ? kw.join(', ') : String(kw);
+      if (kwStr) addField(fields, 'Keywords', kwStr);
+    }
+    addField(fields, 'Creator', doc.getCreator());
+    addField(fields, 'Producer', doc.getProducer());
+    const cd = doc.getCreationDate();
+    if (cd) { try { addField(fields, 'Creation date', cd.toUTCString()); kinds.exif = true; } catch (e) {} }
+    const md = doc.getModificationDate();
+    if (md) { try { addField(fields, 'Modification date', md.toUTCString()); kinds.exif = true; } catch (e) {} }
+    let hasXmp = false;
+    try { hasXmp = !!doc.catalog.get(PDFName.of('Metadata')); } catch (e) {}
+    if (hasXmp) { kinds.xmp = true; addField(fields, 'XMP metadata stream', 'Present'); }
+    if (fields.some((f) => ['Title', 'Author', 'Subject', 'Keywords', 'Creator', 'Producer'].includes(f.field))) kinds.iptc = true;
+    return { fields, kinds };
+  }
+
+  async function cleanPdf(bytes, opts) {
+    const o = allOpts(opts);
+    const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    if (o.iptc) {
+      doc.setTitle('');
+      doc.setAuthor('');
+      doc.setSubject('');
+      doc.setKeywords([]);
+      doc.setCreator('');
+      doc.setProducer('');
+    }
+    if (o.xmp) { try { doc.catalog.delete(PDFName.of('Metadata')); } catch (e) {} }
+    if (o.exif) {
+      try {
+        const info = doc.getInfoDict();
+        if (info) {
+          info.delete(PDFName.of('CreationDate'));
+          info.delete(PDFName.of('ModDate'));
+        }
+      } catch (e) {}
+    }
+    const out = await doc.save();
+    return new Uint8Array(out);
+  }
+
+  function detectKind(file, bytes) {
+    const name = (file.name || '').toLowerCase();
+    if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'jpeg';
+    if (bytes.length >= 8 && bytes[0] === 0x89 && startsWith(bytes, 1, 'PNG')) return 'png';
+    if (bytes.length >= 12 && startsWith(bytes, 0, 'RIFF') && startsWith(bytes, 8, 'WEBP')) return 'webp';
+    if (bytes.length >= 4 && startsWith(bytes, 0, '%PDF')) return 'pdf';
+    if (name.endsWith('.mp4') || name.endsWith('.mov') || file.type === 'video/mp4' || file.type === 'video/quicktime') return 'video';
+    if (name.endsWith('.jpg') || name.endsWith('.jpeg')) return 'jpeg';
+    if (name.endsWith('.png')) return 'png';
+    if (name.endsWith('.webp')) return 'webp';
+    if (name.endsWith('.pdf')) return 'pdf';
+    return '';
+  }
+
+  function kindAllowed(kind) {
+    if (mode === 'image') return kind === 'jpeg' || kind === 'png' || kind === 'webp';
+    if (mode === 'pdf') return kind === 'pdf';
+    return kind === 'jpeg' || kind === 'png' || kind === 'webp' || kind === 'pdf' || kind === 'video';
+  }
+
+  /* Daily counter: localStorage 'mrDaily' as {date, count}, reset on a new day. */
+  function todayStr() {
+    const d = new Date();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+  function loadDaily() {
+    try {
+      if (typeof localStorage === 'undefined') return 0;
+      const raw = localStorage.getItem('mrDaily');
+      if (!raw) return 0;
+      const o = JSON.parse(raw);
+      return o && o.date === todayStr() ? (Number(o.count) || 0) : 0;
+    } catch (e) { return 0; }
+  }
+  function saveDaily() {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem('mrDaily', JSON.stringify({ date: todayStr(), count: dailyCount }));
+    } catch (e) {}
+  }
+  function syncProcessDisabled() {
+    const b = el('mrCleanBtn');
+    if (b) b.disabled = dailyCount >= 3;
+  }
+  function updateCounter() {
+    const c = el('mrCounter');
+    if (c) c.textContent = dailyCount + '/3 ' + T('counterToday');
+    const lim = el('mrLimitMsg');
+    if (lim) { if (dailyCount >= 3) show(lim); else hide(lim); }
+    syncProcessDisabled();
+  }
+
+  /* Thumbnail: object URL image, document block for PDF, nothing for video. */
+  function setThumb() {
+    const img = el('mrThumb');
+    const pdf = el('mrThumbPdf');
+    if (thumbUrl) { try { URL.revokeObjectURL(thumbUrl); } catch (e) {} thumbUrl = null; }
+    if (img) { img.removeAttribute('src'); hide(img); }
+    if (pdf) hide(pdf);
+    if (!currentFile) return;
+    if (currentKind === 'pdf') { if (pdf) show(pdf); return; }
+    if (currentKind === 'jpeg' || currentKind === 'png' || currentKind === 'webp') {
+      try {
+        if (typeof URL !== 'undefined' && URL.createObjectURL) {
+          thumbUrl = URL.createObjectURL(currentFile);
+          if (img) { img.src = thumbUrl; show(img); }
+        }
+      } catch (e) { /* thumbnail unavailable, the card still shows name and size */ }
+    }
+  }
+
+  /* Download name: original base plus _clean, same extension, always byte level. */
+  function mimeFor(kind) {
+    if (kind === 'jpeg') return 'image/jpeg';
+    if (kind === 'png') return 'image/png';
+    if (kind === 'webp') return 'image/webp';
+    if (kind === 'pdf') return 'application/pdf';
+    return 'application/octet-stream';
+  }
+  function baseNameOf(name) {
+    const dot = name.lastIndexOf('.');
+    return dot > 0 ? name.slice(0, dot) : name;
+  }
+  function computeDownloadName() {
+    if (!currentFile) return cleanedName || 'file_clean';
+    const dot = currentFile.name.lastIndexOf('.');
+    const ext = dot > 0 ? currentFile.name.slice(dot) : '';
+    return cleanName(currentFile.name, ext || '.bin');
+  }
+
+  /* Per field toggles. */
+  function toggleInput(key) { return document.querySelector('[data-toggle="' + key + '"]'); }
+  function toggleEnabled(key) {
+    if (currentKind === 'pdf') return key !== 'icc';
+    if (currentKind === 'webp') return key !== 'iptc';
+    return true;
+  }
+  function currentOpts() {
+    const o = {};
+    ['exif', 'xmp', 'iptc', 'icc'].forEach((k) => {
+      const input = toggleInput(k);
+      o[k] = !!(input && input.checked && !input.disabled);
+    });
+    return o;
+  }
+  function syncToggles() {
+    const master = el('mrRemoveAll');
+    const keys = ['exif', 'xmp', 'iptc', 'icc'];
+    if (master) {
+      master.checked = keys.every((k) => {
+        const input = toggleInput(k);
+        return !input || input.disabled || input.checked;
+      });
+    }
+  }
+  function syncToggleAvailability() {
+    ['exif', 'xmp', 'iptc', 'icc'].forEach((k) => {
+      const input = toggleInput(k);
+      if (!input) return;
+      const ok = toggleEnabled(k);
+      input.disabled = !ok;
+      if (!ok) input.checked = false;
+      const row = document.querySelector('[data-toggle-row="' + k + '"]');
+      if (row) row.classList.toggle('opacity-40', !ok);
+    });
+    syncToggles();
+  }
+
+  function resetAll() {
+    currentFile = null;
+    currentBytes = null;
+    currentKind = '';
+    currentKinds = { exif: false, xmp: false, iptc: false, icc: false };
+    foundFields = [];
+    backupData = null;
+    cleanedBytes = null;
+    cleanedName = '';
+    cleanedMime = '';
+    hadOrientation = false;
+    if (thumbUrl) { try { URL.revokeObjectURL(thumbUrl); } catch (e) {} thumbUrl = null; }
+    const img = el('mrThumb');
+    if (img) { img.removeAttribute('src'); hide(img); }
+    hide(el('mrThumbPdf'));
+    clearError();
+    hide(el('mrFileInfo'));
+    hide(el('mrFoundWrap'));
+    hide(el('mrTogglesWrap'));
+    hide(el('mrCleanWrap'));
+    hide(el('mrProgressWrap'));
+    hide(el('mrAfterWrap'));
+    hide(el('mrScanState'));
+    hide(el('mrFoundCountLine'));
+    resetSteps();
+    const fc = el('mrFileInfo');
+    if (fc) fc.classList.remove('is-done');
+    hide(el('mrFoundEmpty'));
+    hide(el('mrNoMeta'));
+    hide(el('mrOrientation'));
+    hide(el('mrVideoNote'));
+    hide(el('mrRemovedEmpty'));
+    hide(el('mrC2paWarn'));
+    hide(el('mrGpsWarn'));
+    const cb = el('mrCleanBtn');
+    if (cb) { cb.disabled = false; }
+    el('mrFoundTable').textContent = '';
+    el('mrAfterTable').textContent = '';
+    el('mrFileName').textContent = '';
+    el('mrFileSize').textContent = '';
+    el('mrStatus').textContent = '';
+    el('mrBeforeCount').textContent = '0';
+    el('mrAfterCount').textContent = '0';
+    const preserve = el('mrPreserve');
+    if (preserve) preserve.checked = true;
+    ['exif', 'xmp', 'iptc', 'icc'].forEach((k) => {
+      const input = toggleInput(k);
+      if (input) { input.disabled = false; input.checked = true; }
+      const row = document.querySelector('[data-toggle-row="' + k + '"]');
+      if (row) row.classList.remove('opacity-40');
+    });
+    const master = el('mrRemoveAll');
+    if (master) master.checked = true;
+    const inp = el('mrFileInput');
+    if (inp) inp.value = '';
+    updateCounter();
+  }
+
+  async function handleFile(file) {
+    resetAll();
+    if (!file) return;
+    currentFile = file;
+    if (file.size > MAX) { showError(T('limitNote')); return; }
+    let bytes;
+    try {
+      bytes = new Uint8Array(await file.arrayBuffer());
+    } catch (e) { showError(T('errorRead')); return; }
+    const kind = detectKind(file, bytes);
+    if (!kind || !kindAllowed(kind)) { showError(T('errorUnsupported')); return; }
+    currentBytes = bytes;
+    currentKind = kind;
+    el('mrFileName').textContent = file.name;
+    el('mrFileSize').textContent = fmtSize(file.size) + (kind === 'video' ? ' · ' + (file.type || kind) : '');
+    setThumb();
+    show(el('mrFileInfo'));
+    show(el('mrScanState'));
+    hide(el('mrFoundCountLine'));
+    if (kind === 'video') {
+      hide(el('mrScanState'));
+      show(el('mrFoundWrap'));
+      show(el('mrVideoNote'));
+      if (mode === 'view' && removerHref) show(el('mrCleanWrap'));
+      return;
+    }
+    await sleep(600);
+    let found;
+    try {
+      if (kind === 'jpeg') found = parseJpeg(bytes);
+      else if (kind === 'png') found = parsePng(bytes);
+      else if (kind === 'webp') found = parseWebp(bytes);
+      else found = await parsePdf(bytes);
+    } catch (e) { hide(el('mrScanState')); showError(T('errorRead')); return; }
+    hide(el('mrScanState'));
+    foundFields = (found && found.fields) || [];
+    currentKinds = (found && found.kinds) || { exif: false, xmp: false, iptc: false, icc: false };
+    hadOrientation = !!(found && found.orientation && found.orientation !== 1);
+    backupData = {
+      file: file.name,
+      size: file.size,
+      kind: kind,
+      foundAt: new Date().toISOString(),
+      fields: foundFields.map((f) => ({ field: f.field, value: f.value })),
+    };
+    const hasC2pa = foundFields.some((f) => /XMP|C2PA/i.test((f.field || '') + ' ' + (f.value || '')));
+    const hasGps = foundFields.some((f) => /GPS/i.test(f.field || ''));
+    if (hasC2pa) show(el('mrC2paWarn')); else hide(el('mrC2paWarn'));
+    if (hasGps) show(el('mrGpsWarn')); else hide(el('mrGpsWarn'));
+    show(el('mrFoundWrap'));
+    const fc2 = el('mrFoundCount');
+    if (fc2) fc2.textContent = String(foundFields.length);
+    show(el('mrFoundCountLine'));
+    if (foundFields.length) {
+      renderTable(el('mrFoundTable'), foundFields);
+      if (hadOrientation) show(el('mrOrientation'));
+      if (mode !== 'view') {
+        show(el('mrTogglesWrap'));
+        syncToggleAvailability();
+        show(el('mrCleanWrap'));
+        syncProcessDisabled();
+      } else if (removerHref) {
+        show(el('mrCleanWrap'));
+      }
+    } else {
+      show(el('mrFoundEmpty'));
+      show(el('mrNoMeta'));
+      if (mode === 'view' && removerHref) show(el('mrCleanWrap'));
+    }
+  }
+
+  async function handleClean() {
+    if (!currentBytes || !currentKind || !foundFields.length) return;
+    const btn = el('mrCleanBtn');
+    if (btn) btn.disabled = true;
+    hide(el('mrAfterWrap'));
+    clearError();
+    const prog = el('mrProgressWrap');
+    show(prog);
+    resetSteps();
+    setStep(0, 'active');
+    setProgress(8);
+    await sleep(320);
+    setStep(0, 'done');
+    setStep(1, 'active');
+    setProgress(30);
+    await sleep(320);
+    const opts = currentOpts();
+    let out = null;
+    try {
+      if (currentKind === 'jpeg') out = cleanJpeg(currentBytes, opts);
+      else if (currentKind === 'png') out = cleanPng(currentBytes, opts);
+      else if (currentKind === 'webp') out = cleanWebp(currentBytes, opts);
+      else out = await cleanPdf(currentBytes, opts);
+    } catch (e) {
+      showError(T('errorRead'));
+      hide(prog);
+      resetSteps();
+      if (btn) btn.disabled = dailyCount >= 3;
+      return;
+    }
+    cleanedBytes = out;
+    setStep(1, 'done');
+    setStep(2, 'active');
+    setProgress(58);
+    await sleep(320);
+    setStep(2, 'done');
+    setStep(3, 'active');
+    setProgress(82);
+    let after = { fields: [] };
+    try {
+      if (currentKind === 'jpeg') after = parseJpeg(out);
+      else if (currentKind === 'png') after = parsePng(out);
+      else if (currentKind === 'webp') after = parseWebp(out);
+      else if (currentKind === 'pdf') after = await parsePdf(out);
+      else after = { fields: [] };
+    } catch (e) { after = { fields: [] }; }
+    const remaining = (after && after.fields) || [];
+    await sleep(300);
+    setStep(3, 'done');
+    setProgress(92);
+    setStep(4, 'active');
+    await sleep(280);
+    setStep(4, 'done');
+    setProgress(100);
+    el('mrBeforeCount').textContent = String(foundFields.length);
+    animateCount(el('mrAfterCount'), foundFields.length, remaining.length, 600);
+    if (remaining.length) renderTable(el('mrAfterTable'), remaining);
+    else show(el('mrRemovedEmpty'));
+    el('mrStatus').textContent = T('cleanDone');
+    cleanedMime = mimeFor(currentKind);
+    cleanedName = computeDownloadName();
+    dailyCount++;
+    saveDaily();
+    updateCounter();
+    if (btn) btn.disabled = dailyCount >= 3;
+    const fc = el('mrFileInfo');
+    if (fc) fc.classList.add('is-done');
+    show(el('mrAfterWrap'));
+    const afterWrap = el('mrAfterWrap');
+    if (afterWrap && afterWrap.scrollIntoView) afterWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  const dz = el('mrDropzone');
+  const input = el('mrFileInput');
+  el('mrPickBtn').addEventListener('click', (e) => { e.stopPropagation(); input.click(); });
+  dz.addEventListener('click', () => input.click());
+  dz.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
+  });
+  input.addEventListener('change', () => {
+    const f = input.files && input.files[0];
+    if (f) handleFile(f);
+  });
+  ['dragenter', 'dragover'].forEach((ev) => dz.addEventListener(ev, (e) => {
+    e.preventDefault();
+    dz.style.borderColor = '#111111';
+  }));
+  ['dragleave', 'drop'].forEach((ev) => dz.addEventListener(ev, (e) => {
+    e.preventDefault();
+    dz.style.borderColor = '';
+  }));
+  dz.addEventListener('drop', (e) => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  });
+  document.addEventListener('paste', (e) => {
+    const items = (e.clipboardData && e.clipboardData.items) || [];
+    for (const item of items) {
+      if (item.kind === 'file') {
+        const f = item.getAsFile();
+        if (f) { handleFile(f); break; }
+      }
+    }
+  });
+  el('mrClearBtn').addEventListener('click', resetAll);
+  const againBtn = el('mrAgainBtn');
+  if (againBtn) againBtn.addEventListener('click', resetAll);
+  const cleanBtn = el('mrCleanBtn');
+  if (cleanBtn) cleanBtn.addEventListener('click', handleClean);
+  el('mrDownloadBtn').addEventListener('click', () => {
+    if (!cleanedBytes) return;
+    downloadBlob(cleanedBytes, computeDownloadName(), cleanedMime || mimeFor(currentKind));
+  });
+  const backupBtn = el('mrBackupBtn');
+  if (backupBtn) backupBtn.addEventListener('click', () => {
+    if (!backupData || !currentFile) return;
+    const json = new TextEncoder().encode(JSON.stringify(backupData, null, 2));
+    downloadBlob(json, baseNameOf(currentFile.name) + '-metadata.json', 'application/json');
+  });
+
+  /* Controls: per field toggles and the master switch. Preserve is
+     display only now: cleaning is always byte level, pixels untouched. */
+  ['exif', 'xmp', 'iptc', 'icc'].forEach((k) => {
+    const input = toggleInput(k);
+    if (input) input.addEventListener('change', syncToggles);
+  });
+  const masterBox = el('mrRemoveAll');
+  if (masterBox) masterBox.addEventListener('change', () => {
+    const on = masterBox.checked;
+    ['exif', 'xmp', 'iptc', 'icc'].forEach((k) => {
+      const input = toggleInput(k);
+      if (input && !input.disabled) input.checked = on;
+    });
+    syncToggles();
+  });
+  dailyCount = loadDaily();
+  updateCounter();
+</script>
