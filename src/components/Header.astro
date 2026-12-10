@@ -26,7 +26,7 @@ const langOptions = [
   { value: 'fr', label: 'Français' },
   { value: 'de', label: 'Deutsch' },
 ];
-const linkCls = 'text-sm text-muted hover:text-ink transition-colors link-slide whitespace-nowrap';
+const linkCls = 'top-tool';
 ---
 
 <header class="border-b border-hairline">
@@ -44,8 +44,10 @@ const linkCls = 'text-sm text-muted hover:text-ink transition-colors link-slide 
 
       <!-- Absolutely centred on the viewport so the three tools sit
            exactly in the middle top, whatever the brand and controls
-           widths are. Grid keeps brand left and controls right. -->
-      <nav class="hidden xl:flex absolute left-1/2 -translate-x-1/2 items-center justify-center gap-6" aria-label="Tools">
+           widths are. Grid keeps brand left and controls right.
+           v5s: the three tools are one segmented premium pill group,
+           active tool a solid black pill, not plain text links. -->
+      <nav class="top-tools hidden xl:flex absolute left-1/2 -translate-x-1/2 items-center justify-center" aria-label="Tools">
         <a href={L('/tools/remove-image-metadata')} data-tool-link="remover" class={linkCls}>{nav.remover}</a>
         <a href={L('/tools/view-metadata')} data-tool-link="view" class={linkCls}>{nav.viewer}</a>
         <a href={L('/tools/edit-metadata')} data-tool-link="edit" class={linkCls}>{nav.editor}</a>
@@ -78,10 +80,10 @@ const linkCls = 'text-sm text-muted hover:text-ink transition-colors link-slide 
   <!-- Mobile menu: only the three tools, directly below the header bar,
        tighter padding so it opens just below the header, not far down. -->
   <nav id="mobile-menu" class="hidden xl:hidden border-t border-hairline mt-0" aria-label="Mobile">
-    <div class="px-6 py-2 flex flex-col">
-      <a href={L('/tools/remove-image-metadata')} data-tool-link="remover" class="px-3 py-2 text-sm font-semibold text-ink hover:text-ink">{nav.remover}</a>
-      <a href={L('/tools/view-metadata')} data-tool-link="view" class="px-3 py-2 text-sm font-semibold text-ink hover:text-ink">{nav.viewer}</a>
-      <a href={L('/tools/edit-metadata')} data-tool-link="edit" class="px-3 py-2 text-sm font-semibold text-ink hover:text-ink">{nav.editor}</a>
+    <div class="px-6 py-2 flex flex-col gap-1.5">
+      <a href={L('/tools/remove-image-metadata')} data-tool-link="remover" class="top-tool-mobile">{nav.remover}</a>
+      <a href={L('/tools/view-metadata')} data-tool-link="view" class="top-tool-mobile">{nav.viewer}</a>
+      <a href={L('/tools/edit-metadata')} data-tool-link="edit" class="top-tool-mobile">{nav.editor}</a>
       <button type="button" class="theme-toggle px-3 py-2 text-sm text-muted hover:text-ink text-left">{nav.theme}</button>
     </div>
   </nav>

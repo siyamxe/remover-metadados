@@ -810,3 +810,42 @@ motion layer.
 - sitemap.xml: sitemap-index.xml plus sitemap-0.xml, 50 URLs (52 pages minus 404 and 500), 250 hreflang links, About and Contact included with all 5 alternates.
 - Google Analytics: GTM GTM-MN4R7SQD in Layout on all 52 HTML pages, verified in dist.
 - Competitor research: already done before this version (metadata2go.com, privmeta.com, AI Metadata Cleaner, TryWebKits), no action needed.
+
+## v5s: premium pill top nav tools
+
+- The three top nav tools were plain text links with the active one
+  only underlined. They are now a segmented premium pill group:
+  one soft pill container (card background, hairline border,
+  soft shadow), each tool its own pill, lifting 1px with a blue
+  accent-soft background on hover, and the active tool a solid
+  black pill with white text and a blue glow shadow (light pill
+  with dark text in dark mode, via --cta/--oncta). New classes
+  .top-tools / .top-tool in src/layouts/Layout.astro; the header
+  nav in src/components/Header.astro uses them, the old
+  link-slide class is gone from the nav links.
+- Mobile menu: the same pills, full width and stacked, active
+  tool a solid black pill, other tools white pills with a hairline
+  border. New class .top-tool-mobile, menu list uses gap-1.5.
+- Bug caught in verification: the first .top-tools rule set
+  display:flex unconditionally, which overrode Tailwind's `hidden`
+  below xl, so the desktop nav rendered on mobile and blocked the
+  menu button. Fixed: .top-tools is display:none by default and
+  only display:flex at min-width 1280px, matching the `hidden
+  xl:flex` classes on the nav.
+- Still centred exactly in the middle top (0px offset at 1440 and
+  1280, pt and de), only three tools, no How/FAQ/Contact in the
+  header, no black header CTA pill, header 56px, in-place tool
+  switching with no scroll jump, hero per tool. The active state
+  is driven by the existing .mr-nav-active toggle in
+  MetadataTool, so switching updates the pill and the hero
+  together; reduced-motion still kills the hover transitions
+  through the existing global rule.
+- Verified in headless Chromium (shot-v5s.mjs, ALL CHECKS PASSED):
+  en 1440 light (container pill, active black bg rgb(10,10,12)
+  white text, hover lifts -1px with accent-soft bg, click View
+  moves the active pill with no scroll and hero View Metadata),
+  pt and de at 1280 (longest labels, no overlap brand/nav/
+  controls, centred), dark mode 1440 (active pill light bg
+  rgb(242,245,251) dark text), mobile 390 (menu opens, active
+  black pill), zero horizontal overflow everywhere, no page
+  errors. Zero long dashes in dist HTML.

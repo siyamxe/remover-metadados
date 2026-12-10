@@ -339,8 +339,57 @@ const GTM_ID = 'GTM-MN4R7SQD';
         transition: background-size 0.3s ease; padding-bottom: 2px;
       }
       .link-slide:hover { background-size: 100% 1px; }
-      /* In-place tool switching (v5m-tool): the active header tool.
-         The switcher toggles this class; the underline slide is kept. */
+      /* Premium top tool nav (v5s): segmented pill group. The three
+         tools sit in one soft pill container with a hairline border
+         and a soft shadow; each tool is its own pill, lifting on
+         hover, and the active tool is a solid black pill (light pill
+         in dark mode, via --cta/--oncta) with a blue glow shadow.
+         The switcher toggles .mr-nav-active on [data-tool-link];
+         the base rule below is kept for non-nav uses of the class. */
+      .top-tools {
+        /* display:flex only at xl, matching the `hidden xl:flex`
+           classes on the nav: the base rule must not override
+           Tailwind's `hidden` below xl, or the desktop nav would
+           sit on top of the mobile menu button. */
+        display: none; align-items: center; gap: 2px;
+        padding: 4px; border-radius: 9999px;
+        background: rgb(var(--card) / 1);
+        border: 1px solid rgb(var(--hairline) / 1);
+        box-shadow: 0 1px 2px rgb(var(--ink) / .05), 0 10px 28px -14px rgb(var(--ink) / .28);
+      }
+      @media (min-width: 1280px) { .top-tools { display: flex; } }
+      .top-tool {
+        display: inline-flex; align-items: center; justify-content: center;
+        padding: .42rem .85rem; border-radius: 9999px; white-space: nowrap;
+        font-size: .8125rem; font-weight: 500; line-height: 1.25;
+        color: rgb(var(--muted) / 1);
+        transition: color .25s ease, background-color .25s ease, transform .25s var(--ease), box-shadow .25s ease;
+      }
+      .top-tool:hover { color: rgb(var(--ink) / 1); background: rgb(var(--accent-soft) / 1); transform: translateY(-1px); }
+      .top-tool:active { transform: scale(.97); }
+      .top-tool.mr-nav-active {
+        background: rgb(var(--cta) / 1); color: rgb(var(--oncta) / 1) !important;
+        font-weight: 600;
+        box-shadow: 0 6px 16px -6px rgb(var(--accent) / .5), 0 2px 6px rgb(var(--ink) / .18);
+      }
+      .top-tool.mr-nav-active:hover { transform: none; background: rgb(var(--cta) / 1); }
+      /* Mobile menu: the same pills, full width, stacked. */
+      .top-tool-mobile {
+        display: flex; align-items: center;
+        padding: .65rem 1rem; border-radius: 9999px;
+        font-size: .875rem; font-weight: 500; line-height: 1.25;
+        color: rgb(var(--muted) / 1);
+        border: 1px solid rgb(var(--hairline) / 1);
+        background: rgb(var(--card) / 1);
+        transition: color .25s ease, background-color .25s ease, transform .25s var(--ease), box-shadow .25s ease;
+      }
+      .top-tool-mobile:hover { color: rgb(var(--ink) / 1); background: rgb(var(--accent-soft) / 1); }
+      .top-tool-mobile:active { transform: scale(.98); }
+      .top-tool-mobile.mr-nav-active {
+        background: rgb(var(--cta) / 1); color: rgb(var(--oncta) / 1) !important;
+        font-weight: 600; border-color: transparent;
+        box-shadow: 0 6px 16px -6px rgb(var(--accent) / .5), 0 2px 6px rgb(var(--ink) / .18);
+      }
       .mr-nav-active { color: rgb(var(--ink) / 1) !important; font-weight: 600; background-size: 100% 1px; }
       a.u-link { color: rgb(var(--blue) / 1); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgb(var(--blue) / 0.45); }
       a.u-link:hover { text-decoration-color: rgb(var(--blue) / 1); }
