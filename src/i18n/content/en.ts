@@ -32,6 +32,8 @@ export const EN: LocaleContent = {
     metaDesc: 'Remove metadata from photos and PDFs free, right in your browser. No uploads, no sign up. The metadata goes, the image and the document stay intact.',
     heroH1: 'Remove Metadata',
     heroSub: 'Free, right in your browser. Your files never leave your device.',
+    heroBadge: '100% on your device',
+    heroStrong: 'Free · No sign up · No upload',
     howtoTitle: 'How to remove metadata?',
     howtoSteps: [
       'Drop a file in the box or click to choose one from your device.',
@@ -73,6 +75,22 @@ export const EN: LocaleContent = {
       },
     ],
     schemaDesc: 'Remove metadata from photos and PDFs free, right in your browser, with no uploads. The metadata goes, the content stays intact.',
+    pastels: [
+      { title: 'What goes out', text: 'EXIF, GPS, XMP, IPTC, author, dates and comments. Everything hidden in the file goes, field by field.' },
+      { title: 'What stays', text: 'The photo pixels, the PDF pages and the ICC colour profile. The content stays exactly as it was.' },
+      { title: 'Where it stays', text: 'On your device. Nothing is uploaded to a server, nothing is stored and nothing is shared.' },
+    ],
+    tableKicker: 'What each file carries',
+    tableCols: ['File', 'What it carries', 'Here'],
+    tableRows: [
+      { file: 'Photo', carries: 'EXIF, GPS, camera, lens and date', status: 'clean', label: 'Cleans' },
+      { file: 'PDF', carries: 'Author, title, software and dates', status: 'clean', label: 'Cleans' },
+      { file: 'Document', carries: 'Author, company and editor', status: 'view', label: 'View only' },
+      { file: 'Video', carries: 'Device, encoder and date', status: 'view', label: 'View only' },
+      { file: 'Audio', carries: 'Artist, album and cover', status: 'view', label: 'View only' },
+    ],
+    ctaTitle: 'Clean your next file now',
+    ctaBtn: 'Upload a file',
   },
   hub: {
     metaTitle: 'Tools · Remove Metadata',

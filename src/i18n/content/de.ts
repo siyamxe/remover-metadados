@@ -32,6 +32,8 @@ export const DE: LocaleContent = {
     metaDesc: 'Metadaten aus Fotos und PDFs kostenlos entfernen, direkt im Browser. Keine Uploads, keine Anmeldung. Die Metadaten gehen, Bild und Dokument bleiben unberührt.',
     heroH1: 'Metadaten Entfernen',
     heroSub: 'Kostenlos, direkt im Browser. Ihre Dateien verlassen Ihr Gerät nie.',
+    heroBadge: '100% auf Ihrem Gerät',
+    heroStrong: 'Kostenlos · Ohne Anmeldung · Ohne Upload',
     howtoTitle: 'Wie entfernt man Metadaten?',
     howtoSteps: [
       'Ziehen Sie eine Datei in das Feld oder klicken Sie, um eine Datei auf Ihrem Gerät zu wählen.',
@@ -73,6 +75,22 @@ export const DE: LocaleContent = {
       },
     ],
     schemaDesc: 'Metadaten aus Fotos und PDFs kostenlos entfernen, direkt im Browser, ohne Uploads. Die Metadaten gehen, der Inhalt bleibt unberührt.',
+    pastels: [
+      { title: 'Was geht raus', text: 'EXIF, GPS, XMP, IPTC, Autor, Daten und Kommentare. Alles, was in der Datei versteckt war, geht raus, Feld für Feld.' },
+      { title: 'Was bleibt', text: 'Die Pixel des Fotos, die Seiten des PDFs und das ICC Farbprofil. Der Inhalt bleibt exakt wie er war.' },
+      { title: 'Wo es bleibt', text: 'Auf Ihrem Gerät. Nichts wird auf einen Server hochgeladen, nichts gespeichert und nichts geteilt.' },
+    ],
+    tableKicker: 'Was jede Datei trägt',
+    tableCols: ['Datei', 'Was sie trägt', 'Hier'],
+    tableRows: [
+      { file: 'Foto', carries: 'EXIF, GPS, Kamera, Objektiv und Datum', status: 'clean', label: 'Bereinigt' },
+      { file: 'PDF', carries: 'Autor, Titel, Software und Daten', status: 'clean', label: 'Bereinigt' },
+      { file: 'Dokument', carries: 'Autor, Firma und Bearbeiter', status: 'view', label: 'Nur ansehen' },
+      { file: 'Video', carries: 'Gerät, Encoder und Datum', status: 'view', label: 'Nur ansehen' },
+      { file: 'Audio', carries: 'Künstler, Album und Cover', status: 'view', label: 'Nur ansehen' },
+    ],
+    ctaTitle: 'Bereinigen Sie jetzt Ihre nächste Datei',
+    ctaBtn: 'Datei hochladen',
   },
   hub: {
     metaTitle: 'Tools · Metadaten Entfernen',

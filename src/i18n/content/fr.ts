@@ -32,6 +32,8 @@ export const FR: LocaleContent = {
     metaDesc: 'Supprimez les métadonnées de vos photos et PDF gratuitement, directement dans le navigateur. Aucun envoi, aucune inscription. Les métadonnées partent, l’image et le document restent intacts.',
     heroH1: 'Supprimer les Métadonnées',
     heroSub: 'Gratuit, directement dans le navigateur. Vos fichiers ne quittent jamais votre appareil.',
+    heroBadge: '100% sur votre appareil',
+    heroStrong: 'Gratuit · Sans inscription · Sans envoi',
     howtoTitle: 'Comment supprimer les métadonnées ?',
     howtoSteps: [
       'Déposez un fichier dans la zone ou cliquez pour le choisir sur votre appareil.',
@@ -73,6 +75,22 @@ export const FR: LocaleContent = {
       },
     ],
     schemaDesc: 'Supprimez les métadonnées de vos photos et PDF gratuitement, directement dans le navigateur, sans aucun envoi. Les métadonnées partent, le contenu reste intact.',
+    pastels: [
+      { title: 'Ce qui part', text: 'EXIF, GPS, XMP, IPTC, auteur, dates et commentaires. Tout ce qui était caché dans le fichier part, champ par champ.' },
+      { title: 'Ce qui reste', text: 'Les pixels de la photo, les pages du PDF et le profil couleur ICC. Le contenu reste exactement comme avant.' },
+      { title: 'Où ça reste', text: 'Sur votre appareil. Rien n’est envoyé à un serveur, rien n’est gardé et rien n’est partagé.' },
+    ],
+    tableKicker: 'Ce que porte chaque fichier',
+    tableCols: ['Fichier', 'Ce qu’il porte', 'Ici'],
+    tableRows: [
+      { file: 'Photo', carries: 'EXIF, GPS, appareil, objectif et date', status: 'clean', label: 'Nettoie' },
+      { file: 'PDF', carries: 'Auteur, titre, logiciel et dates', status: 'clean', label: 'Nettoie' },
+      { file: 'Document', carries: 'Auteur, entreprise et éditeur', status: 'view', label: 'Voir seulement' },
+      { file: 'Vidéo', carries: 'Appareil, encodeur et date', status: 'view', label: 'Voir seulement' },
+      { file: 'Audio', carries: 'Artiste, album et pochette', status: 'view', label: 'Voir seulement' },
+    ],
+    ctaTitle: 'Nettoyez votre prochain fichier maintenant',
+    ctaBtn: 'Envoyer un fichier',
   },
   hub: {
     metaTitle: 'Outils · Supprimer les Métadonnées',

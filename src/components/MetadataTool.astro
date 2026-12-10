@@ -23,6 +23,8 @@
  * no size limit shown.
  */
 import type { Locale } from '../i18n/dict';
+import { localePath } from '../i18n/dict';
+import { getContent } from '../i18n/content';
 import { MR } from '../i18n/toolui';
 
 interface Props {
@@ -33,6 +35,30 @@ interface Props {
 
 const { mode, locale = 'en', removerHref } = Astro.props;
 const s = MR[locale] ?? MR.en;
+const content = getContent(locale)!;
+/* In-place switching metadata, rendered once so the client switcher
+   never needs a reload: per-mode document titles, shareable paths,
+   and the remover href used by the viewer link. The hero h1/sub
+   strings themselves already live on the page as data attributes
+   on the .hero section (HomePage / ToolPage, v5m layout). */
+const removerHrefResolved = removerHref ?? localePath(locale, '/tools/remove-image-metadata');
+const modeMeta = {
+  titles: {
+    remover: content.home.metaTitle,
+    image: content.tools.removeImage.metaTitle,
+    pdf: content.tools.removePdf.metaTitle,
+    view: content.tools.viewMetadata.metaTitle,
+    edit: content.tools.editMetadata.metaTitle,
+  },
+  paths: {
+    image: localePath(locale, '/tools/remove-image-metadata'),
+    pdf: localePath(locale, '/tools/remove-pdf-metadata'),
+    view: localePath(locale, '/tools/view-metadata'),
+    edit: localePath(locale, '/tools/edit-metadata'),
+  },
+  removerHref: removerHrefResolved,
+  homePath: localePath(locale, '/'),
+};
 
 const ACCEPT: Record<string, string> = {
   image: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
@@ -59,7 +85,7 @@ const toggles = [
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
     </div>
     <h2 class="text-lg sm:text-xl font-bold tracking-tight mb-1 text-ink">{s.dzTitle}</h2>
-    <p class="text-sm text-muted font-medium">{formats}</p>
+    <p id="mrFmts" class="text-sm text-muted font-medium">{formats}</p>
     <div class="mt-6">
       <button id="mrPickBtn" type="button" class={blueBtn}>{s.select}</button>
     </div>
@@ -113,8 +139,8 @@ const toggles = [
 
   <!-- What is in your file -->
   <div id="mrFoundWrap" class="hidden mt-4 rounded-lg border border-hairline bg-card p-4 sm:p-5">
-    <h3 class="text-base font-semibold text-ink">{s.whatsInFile}</h3>
-    <p class="mt-1 text-sm text-muted">{s.whatsInFileSub}</p>
+    <h3 id="mrFoundTitle" class="text-base font-semibold text-ink">{s.whatsInFile}</h3>
+    <p id="mrFoundSub" class="mt-1 text-sm text-muted">{mode === 'view' ? s.whatsInFileSubView : mode === 'edit' ? s.whatsInFileSubEdit : s.whatsInFileSub}</p>
     <p id="mrC2paWarn" class="warn-box hidden mt-3 text-sm border rounded-lg px-4 py-3">{s.c2paWarn}</p>
     <p id="mrGpsWarn" class="warn-box hidden mt-3 text-sm border rounded-lg px-4 py-3">{s.gpsWarn}</p>
     <table class="w-full text-sm mt-2">
@@ -151,15 +177,16 @@ const toggles = [
         </span>
       </label>
     ))}
-    {mode === 'image' && (
-      <label class="flex items-start gap-2.5 cursor-pointer pt-3 mt-2 border-t border-hairline">
-        <input id="mrPreserve" type="checkbox" checked class="mt-1 accent-accent" />
-        <span>
-          <span class="block text-sm font-medium text-ink">{s.preserveLabel}</span>
-          <span class="block mt-0.5 text-xs text-muted">{s.preserveNote}</span>
-        </span>
-      </label>
-    )}
+    {/* Preserve row: rendered in every mode so an in-place switch
+         to the image remover can show it without a reload. The
+         switcher hides it in pdf / view / edit. */}
+    <label id="mrPreserveRow" class:list={['flex items-start gap-2.5 cursor-pointer pt-3 mt-2 border-t border-hairline', mode !== 'image' && 'hidden']}>
+      <input id="mrPreserve" type="checkbox" checked class="mt-1 accent-accent" />
+      <span>
+        <span class="block text-sm font-medium text-ink">{s.preserveLabel}</span>
+        <span class="block mt-0.5 text-xs text-muted">{s.preserveNote}</span>
+      </span>
+    </label>
   </div>
   <!-- Edit fields (edit mode only) -->
   <div id="mrEditWrap" class="hidden mt-4 rounded-lg border border-hairline bg-card p-4 sm:p-5">
@@ -170,23 +197,19 @@ const toggles = [
     <div id="mrEditFields" class="mt-2"></div>
     <p id="mrEditEmpty" class="hidden text-sm text-muted mt-3">{s.editEmpty}</p>
   </div>
-  <!-- Clean action -->
+  <!-- Clean action: all three actions are rendered in every mode
+       and the switcher shows exactly one, so switching never needs
+       a reload to get the right button. -->
   <div id="mrCleanWrap" class="hidden mt-4">
-    {mode === 'edit' && (
-      <button id="mrSaveBtn" type="button" class={'w-full ' + blueBtn + ' py-3 text-base'}>{s.saveBtn}</button>
-    )}
-    {mode !== 'view' && mode !== 'edit' && (
-      <button id="mrCleanBtn" type="button" class={'w-full ' + blueBtn + ' py-3 text-base'}>{s.cleanBtn}</button>
-    )}
-    {mode === 'view' && removerHref && (
-      <a href={removerHref} class={'w-full ' + blueBtn + ' py-3 text-base'}>{s.viewBtn}</a>
-    )}
+    <button id="mrSaveBtn" type="button" class:list={['w-full ' + blueBtn + ' py-3 text-base', mode !== 'edit' && 'hidden']}>{s.saveBtn}</button>
+    <button id="mrCleanBtn" type="button" class:list={['w-full ' + blueBtn + ' py-3 text-base', (mode === 'view' || mode === 'edit') && 'hidden']}>{s.cleanBtn}</button>
+    <a id="mrViewLink" href={removerHrefResolved} data-tool-link="remover" class:list={['w-full ' + blueBtn + ' py-3 text-base', mode !== 'view' && 'hidden']}>{s.viewBtn}</a>
   </div>
 
   <!-- Processing: animated bar + step checklist -->
   <div id="mrProgressWrap" class="hidden mt-4 rounded-lg border border-hairline bg-card p-4 sm:p-5" aria-live="polite">
     <div class="flex items-center justify-between gap-3">
-      <span class="text-sm font-semibold text-ink">{mode === 'edit' ? s.saving : s.processing}</span>
+      <span id="mrProgressTitle" class="text-sm font-semibold text-ink">{mode === 'edit' ? s.saving : s.processing}</span>
       <span id="mrProgressPct" class="font-mono text-sm font-semibold text-ink">0%</span>
     </div>
     <div class="mt-3 h-2 rounded-full bg-surface overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mrProgressBar">
@@ -195,7 +218,7 @@ const toggles = [
     <ol class="mt-4 space-y-2">
       <li data-step="0" class="mr-step flex items-center gap-3 text-sm text-muted"><span class="mr-step-dot">1</span><span>{s.stepRead}</span></li>
       <li data-step="1" class="mr-step flex items-center gap-3 text-sm text-muted"><span class="mr-step-dot">2</span><span>{s.stepFind}</span></li>
-      <li data-step="2" class="mr-step flex items-center gap-3 text-sm text-muted"><span class="mr-step-dot">3</span><span>{mode === 'edit' ? s.stepWrite : s.stepStrip}</span></li>
+      <li data-step="2" class="mr-step flex items-center gap-3 text-sm text-muted"><span class="mr-step-dot">3</span><span id="mrStep2Label">{mode === 'edit' ? s.stepWrite : s.stepStrip}</span></li>
       <li data-step="3" class="mr-step flex items-center gap-3 text-sm text-muted"><span class="mr-step-dot">4</span><span>{s.stepVerify}</span></li>
       <li data-step="4" class="mr-step flex items-center gap-3 text-sm text-muted"><span class="mr-step-dot">5</span><span>{s.stepReady}</span></li>
     </ol>
@@ -255,6 +278,7 @@ const toggles = [
 </style>
 
 <script type="application/json" id="mrStrings" set:html={JSON.stringify(s)}></script>
+<script type="application/json" id="mrModeMeta" set:html={JSON.stringify(modeMeta)}></script>
 
 <script>
   import { PDFDocument, PDFName } from 'pdf-lib';
@@ -1127,8 +1151,14 @@ const toggles = [
   /* EDIT WRITERS END */
   /* PURE PARSERS END */
   const root = document.getElementById('mrTool');
-  const mode = root.dataset.mode || 'image';
+  /* Mutable: the mode is the tool the user is looking at right now,
+     and the nav switcher changes it in place without a reload. */
+  let mode = root.dataset.mode || 'image';
   const strings = JSON.parse(document.getElementById('mrStrings').textContent || '{}');
+  const modeMeta = JSON.parse(document.getElementById('mrModeMeta').textContent || '{}');
+  /* The viewer link href, from the server render. The client script
+     never had the Astro prop in scope, so it reads it here. */
+  const removerHref = (modeMeta && modeMeta.removerHref) || '';
   const T = (k) => strings[k] || k;
 
   let currentFile = null;
@@ -1434,6 +1464,133 @@ const toggles = [
     const inp = el('mrFileInput');
     if (inp) inp.value = '';
   }
+
+  /* ---------- IN-PLACE TOOL SWITCHING (v5m-tool) ----------
+     Port of the Space preview's setMode / syncHero / setTopTool:
+     the three header tools swap this one component in place, with
+     no page reload and no scroll move. What changes, in order:
+     the tool's own mode (formats, accept list, action button,
+     progress wording, results panel wording), the hero h1/sub
+     (read from the .hero data attributes the layout put on the
+     page, last word in serif italic blue like the server render),
+     the nav highlight, document.title, and the URL via pushState
+     so the open tool stays shareable. Nothing above the tool is
+     re-rendered, nothing is scrolled to or focused, so scrollY
+     stays exactly where it was. The PDF remover has no header
+     entry: it is only the initial mode of its own page, and
+     switching away from it and back via the header goes to the
+     image remover, exactly like the preview's top nav. */
+  function heroKeyFor(m) {
+    if (m === 'view') return 'view';
+    if (m === 'edit') return 'edit';
+    if (m === 'pdf') return 'pdf';
+    /* Image remover: the homepage hero is the home hero, every
+       other page's is the image tool hero. */
+    const p = window.location.pathname || '';
+    const isHome = p === '/' || /^\/[a-z]{2}\/$/.test(p);
+    return isHome ? 'remover' : 'image';
+  }
+  function syncHero(m) {
+    const hero = document.querySelector('.hero');
+    const name = m === 'view' ? 'view' : m === 'edit' ? 'edit' : 'remover';
+    document.body.setAttribute('data-tool', name);
+    if (!hero) return;
+    const key = heroKeyFor(m);
+    const h1 = hero.getAttribute('data-hero-' + key + '-h1');
+    const sub = hero.getAttribute('data-hero-' + key + '-sub');
+    const titleEl = document.getElementById('heroTitle');
+    if (titleEl && h1) {
+      const words = h1.split(' ');
+      const head = words.slice(0, -1).join(' ');
+      const tail = words[words.length - 1];
+      titleEl.textContent = '';
+      titleEl.append(document.createTextNode(head + ' '));
+      const em = document.createElement('em');
+      em.textContent = tail;
+      titleEl.append(em);
+    }
+    const subEl = document.getElementById('heroSub');
+    if (subEl && sub) subEl.textContent = sub;
+    const titles = (modeMeta && modeMeta.titles) || {};
+    const title = key === 'remover' ? titles.remover : titles[m];
+    if (title) document.title = title;
+  }
+  function syncNav(m) {
+    const name = m === 'view' ? 'view' : m === 'edit' ? 'edit' : 'remover';
+    document.querySelectorAll('[data-tool-link]').forEach(function (a) {
+      const on = a.getAttribute('data-tool-link') === name;
+      a.classList.toggle('mr-nav-active', on);
+      if (on) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  function syncModeUI(m) {
+    root.dataset.mode = m;
+    const fmts = el('mrFmts');
+    if (fmts) fmts.textContent = m === 'pdf' ? T('fmtPdf') : m === 'view' ? T('fmtView') : m === 'edit' ? T('fmtEdit') : T('fmtImage');
+    const inp = el('mrFileInput');
+    if (inp) inp.setAttribute('accept',
+      m === 'pdf' ? 'application/pdf,.pdf' :
+      m === 'view' ? 'image/jpeg,image/png,image/webp,application/pdf,video/mp4,video/quicktime,.jpg,.jpeg,.png,.webp,.pdf,.mp4,.mov' :
+      m === 'edit' ? 'image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf' :
+      'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp');
+    const saveBtn = el('mrSaveBtn');
+    const cleanBtn = el('mrCleanBtn');
+    const viewLink = el('mrViewLink');
+    if (saveBtn) saveBtn.classList.toggle('hidden', m !== 'edit');
+    if (cleanBtn) cleanBtn.classList.toggle('hidden', m === 'view' || m === 'edit');
+    if (viewLink) viewLink.classList.toggle('hidden', m !== 'view');
+    const preserveRow = el('mrPreserveRow');
+    if (preserveRow) preserveRow.classList.toggle('hidden', m !== 'image');
+    const progTitle = el('mrProgressTitle');
+    if (progTitle) progTitle.textContent = m === 'edit' ? T('saving') : T('processing');
+    const step2 = el('mrStep2Label');
+    if (step2) step2.textContent = m === 'edit' ? T('stepWrite') : T('stepStrip');
+    const foundSub = el('mrFoundSub');
+    if (foundSub) foundSub.textContent = m === 'view' ? T('whatsInFileSubView') : m === 'edit' ? T('whatsInFileSubEdit') : T('whatsInFileSub');
+  }
+  function modeFromPath(path) {
+    if (!path) return null;
+    if (path.indexOf('/tools/remove-pdf-metadata') !== -1) return 'pdf';
+    if (path.indexOf('/tools/view-metadata') !== -1) return 'view';
+    if (path.indexOf('/tools/edit-metadata') !== -1) return 'edit';
+    if (path.indexOf('/tools/remove-image-metadata') !== -1) return 'image';
+    /* The homepage itself is the image remover's home: back to it
+       restores the remover mode and its home hero. */
+    if (path === '/' || /^\/[a-z]{2}\/$/.test(path)) return 'image';
+    return null;
+  }
+  function setMode(m, opts) {
+    const o = opts || {};
+    if (m !== 'image' && m !== 'pdf' && m !== 'view' && m !== 'edit') return false;
+    if (m === mode && !o.force) return true;
+    resetAll();
+    mode = m;
+    syncModeUI(m);
+    syncHero(m);
+    syncNav(m);
+    if (o.push !== false) {
+      const paths = (modeMeta && modeMeta.paths) || {};
+      const url = paths[m];
+      if (url && window.location.pathname !== url) {
+        try { history.pushState({ mrMode: m }, '', url); } catch (e) {}
+      }
+    }
+    return true;
+  }
+  /* Browser back / forward: switch in place, never reload. */
+  window.addEventListener('popstate', function (e) {
+    const m = (e.state && e.state.mrMode) || modeFromPath(window.location.pathname);
+    if (m) setMode(m, { push: false, force: true });
+  });
+  /* The header nav calls this; on a page without the tool it is
+     undefined and the header lets the link navigate normally. */
+  window.__mrSetMode = function (name) {
+    const m = name === 'view' ? 'view' : name === 'edit' ? 'edit' : name === 'pdf' ? 'pdf' : 'image';
+    return setMode(m, { push: true });
+  };
+  window.__mrMode = function () { return mode; };
+  syncNav(mode);
 
   async function handleFile(file) {
     resetAll();
@@ -1820,6 +1977,14 @@ const toggles = [
   if (cleanBtn) cleanBtn.addEventListener('click', handleClean);
   const saveBtn = el('mrSaveBtn');
   if (saveBtn) saveBtn.addEventListener('click', handleSave);
+  /* The viewer panel's own link back to the remover also switches
+     in place; the header script cannot see it (it runs before this
+     markup is parsed), so it is wired here. */
+  const viewLink = el('mrViewLink');
+  if (viewLink) viewLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    setMode('image', { push: true });
+  });
   el('mrDownloadBtn').addEventListener('click', () => {
     if (!cleanedBytes) return;
     /* Edit mode downloads as base_edited, never as base_clean,

@@ -1,10 +1,10 @@
 ---
 /**
- * HowTo, v5 editorial: an editorial numbered list, not tabs.
- * Category label, display title, thin divider, then one ruled
- * column per step: serif number, short sans label, reading text.
- * Callers pass the steps and short tab labels; labels become the
- * step titles.
+ * HowTo, v5m: the preview's pill step tabs with a step panel.
+ * A segmented track holds one pill per step; the active pill is the
+ * black CTA colour. Below it, a mono step number and the step text
+ * in serif. Clicking a pill swaps the panel in place, no reload.
+ * Server renders step 1 so the panel is never empty without JS.
  */
 interface Props {
   title: string;
@@ -14,19 +14,53 @@ interface Props {
   kicker?: string;
 }
 const { title, steps, labels, id, kicker = '' } = Astro.props;
+const panelId = `stepPanel-${id ?? 'howto'}`;
 ---
 
-<section class="py-24" id={id} data-reveal>
+<section class="block" id={id} data-reveal>
   {kicker && <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-dim">{kicker}</p>}
-  <h2 class="font-serif text-4xl leading-[45px] tracking-tight text-ink mt-3 max-w-2xl">{title}</h2>
-  <div class="border-t border-hairline mt-8"></div>
-  <ol class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-16 gap-y-10 mt-10">
-    {steps.map((s, i) => (
-      <li>
-        <p class="font-serif text-2xl text-dim" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
-        <h3 class="text-base font-semibold text-ink mt-3">{labels[i] ?? ''}</h3>
-        <p class="text-sm text-muted leading-relaxed mt-2" set:html={s} />
-      </li>
-    ))}
-  </ol>
+  <h2>{title}</h2>
+  <div class="step-tabs">
+    <div class="track" role="tablist" aria-label={title}>
+      {labels.map((label, i) => (
+        <button
+          type="button"
+          role="tab"
+          data-step={i}
+          class={i === 0 ? 'active' : undefined}
+          aria-selected={i === 0 ? 'true' : 'false'}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="step-panel" id={panelId}>
+    <p class="num" data-step-num>01</p>
+    <p data-step-text set:html={steps[0]} />
+  </div>
 </section>
+
+<script define:vars={{ panelId, steps }}>
+  (function () {
+    var panel = document.getElementById(panelId);
+    if (!panel) return;
+    var section = panel.closest('section');
+    if (!section) return;
+    var buttons = section.querySelectorAll('[data-step]');
+    var num = panel.querySelector('[data-step-num]');
+    var text = panel.querySelector('[data-step-text]');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = Number(btn.getAttribute('data-step'));
+        buttons.forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        if (num) num.textContent = '0' + (idx + 1);
+        if (text) text.textContent = steps[idx] || '';
+      });
+    });
+  })();
+</script>

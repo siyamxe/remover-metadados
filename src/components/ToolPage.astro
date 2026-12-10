@@ -1,13 +1,32 @@
 ---
 /**
- * ToolPage, v5 editorial: engineering-article composition.
- * Category label, 52px bold sans display title, thin divider,
- * date-style meta line, serif lede, the tool on the flat paper
- * field, numbered HowTo, ruled Benefits, narrow serif About, FAQ.
+ * ToolPage, v5m: the Space preview's layout, ported, with this tool
+ * as the initial mode. Same unified layout as HomePage: hero-grid
+ * (badge pill, big h1 with the last word in serif italic blue, bold
+ * sub line plus serif lede), the tool in its card, the flat pastel
+ * trio, "Como funciona" as pill step tabs with a step panel, the
+ * comparison table in a card, About, FAQ, CTA banner, light gray
+ * footer (in Layout). This page's own SEO title/meta and its own
+ * h1/lede are the initial hero; the hero carries every mode's h1/sub
+ * as data attributes so JS can swap the hero in place without a
+ * reload (the behaviour agent wires that).
+ *
+ * v5l scroll fix, kept: the hero has NO data-reveal and the h1/lede
+ * have reserved heights. The h1 reserves 148px below lg (3 lines at
+ * the 2.9rem mobile size) and 219px at lg and up (3 lines at the
+ * 4.6rem desktop size: the French remover h1s wrap to 3 lines in the
+ * hero column, and without the 219px reserve those pages sat 71px
+ * lower than every other tool page). The sub reserves 124px below
+ * lg, where the grid stacks. Before v5l the hero was a different
+ * height on every tool, so #tool sat in a different place
+ * on every tool page and switching tools read as "the page scrolls
+ * a little". The heroIn load animation (Layout) runs once on page
+ * load only; it is not a scroll reveal and never replays on a tool
+ * switch.
  */
 import Layout from '../layouts/Layout.astro';
-import HowTo from './HowTo.astro';
 import Benefits from './Benefits.astro';
+import HowTo from './HowTo.astro';
 import Faq from './Faq.astro';
 import { alternatesFor, type Locale } from '../i18n/dict';
 import { getContent, type ToolContent } from '../i18n/content';
@@ -19,7 +38,10 @@ interface Props {
   variant: 'remove' | 'view' | 'pdf' | 'edit';
 }
 const { locale, path, tool, variant } = Astro.props;
-const chrome = getContent(locale)!.chrome;
+const content = getContent(locale)!;
+const home = content.home;
+const tools = content.tools;
+const chrome = content.chrome;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
@@ -59,56 +81,101 @@ const stepLabels: Record<Locale, [string, string, string, string]> = variant ===
   de: ['Hochladen', 'Prüfen', 'Bereinigen', 'Laden'],
 };
 
-const metaCopy: Record<Locale, { free: string; browser: string; daily: string; why: string }> = {
-  pt: { free: 'Grátis', browser: 'No navegador', daily: 'Sem limite', why: 'Por que escolher o Remover Metadados' },
-  en: { free: 'Free', browser: 'In your browser', daily: 'Unlimited', why: 'Why choose Remove Metadata' },
-  es: { free: 'Gratis', browser: 'En tu navegador', daily: 'Sin límite', why: 'Por qué elegir Remove Metadata' },
-  fr: { free: 'Gratuit', browser: 'Dans votre navigateur', daily: 'Sans limite', why: 'Pourquoi choisir Remove Metadata' },
-  de: { free: 'Kostenlos', browser: 'Im Browser', daily: 'Ohne Limit', why: 'Warum Remove Metadata wählen' },
+/* Hero h1: last word in serif italic blue, as in the preview. */
+const heroWords = tool.h1.split(' ');
+const heroHead = heroWords.slice(0, -1).join(' ');
+const heroTail = heroWords[heroWords.length - 1];
+
+/* Per-mode hero strings for in-place tool switching (current locale). */
+const heroData = {
+  'data-hero-remover-h1': home.heroH1,
+  'data-hero-remover-sub': home.heroSub,
+  'data-hero-image-h1': tools.removeImage.h1,
+  'data-hero-image-sub': tools.removeImage.lede,
+  'data-hero-pdf-h1': tools.removePdf.h1,
+  'data-hero-pdf-sub': tools.removePdf.lede,
+  'data-hero-view-h1': tools.viewMetadata.h1,
+  'data-hero-view-sub': tools.viewMetadata.lede,
+  'data-hero-edit-h1': tools.editMetadata.h1,
+  'data-hero-edit-sub': tools.editMetadata.lede,
 };
-const meta = metaCopy[locale];
+
+const fileTypeSection = home.aboutSections[3];
 ---
 
 <Layout title={tool.metaTitle} description={tool.metaDesc} locale={locale} alternates={alternatesFor(path)}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
-  <div class="max-w-[76rem] mx-auto px-6 lg:px-16">
-    <section class="pt-16 lg:pt-24 pb-12" data-reveal>
-      <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-dim">{chrome.toolsHub}</p>
-      <h1 class="font-sans font-bold text-[44px] leading-[48px] sm:text-[52px] sm:leading-[52px] tracking-tight text-ink mt-5 max-w-3xl">{tool.h1}</h1>
-      <p class="font-serif text-[17px] leading-[26px] text-muted mt-5 max-w-2xl">{tool.lede}</p>
-      <div class="flex flex-wrap gap-x-6 gap-y-2 mt-8 pt-5 border-t border-hairline text-xs text-dim">
-        <span>{meta.free}</span>
-        <span>{meta.browser}</span>
-        <span>{meta.daily}</span>
+  <div class="max-w-[76rem] mx-auto px-5 sm:px-8 lg:px-10">
+    <!-- Suno hero, this tool as the initial mode -->
+    <section class="hero" {...heroData}>
+      <div class="hero-grid">
+        <div>
+          <span class="hero-badge">{home.heroBadge}</span>
+          <h1 id="heroTitle" class="min-h-[148px] lg:min-h-[219px]">{heroHead} <em>{heroTail}</em></h1>
+        </div>
+        <p class="sub min-h-[124px] lg:min-h-0"><strong>{home.heroStrong}</strong><span id="heroSub">{tool.lede}</span></p>
+      </div>
+
+      <!-- Tool -->
+      <!-- v5l: no data-reveal here either. The tool renders
+           immediately so a tool switch never slides the dropzone
+           18px after the page loads. -->
+      <div id="tool" class="tool">
+        <slot />
       </div>
     </section>
 
-    <div id="tool" class="scroll-mt-24 max-w-3xl pb-4" data-reveal>
-      <slot />
-    </div>
+    <!-- Pastel feature trio -->
+    <Benefits locale={locale} />
 
-    <div class="border-t border-hairline">
-      <HowTo title={tool.howtoTitle} steps={howtoSteps4} labels={stepLabels[locale]} kicker={chrome.toolsHub} />
-    </div>
+    <HowTo title={tool.howtoTitle} steps={howtoSteps4} labels={stepLabels[locale]} id="howto" />
 
-    <section class="py-24 border-t border-hairline" data-reveal>
-      <h2 class="font-serif text-4xl leading-[45px] tracking-tight text-ink max-w-2xl">{meta.why}</h2>
-      <Benefits locale={locale} />
+    <!-- Comparison table -->
+    <section class="block" data-reveal>
+      <h2>{home.tableKicker}</h2>
+      <p class="sec-intro">{fileTypeSection.p}</p>
+      <div class="table-card">
+        <table class="compare">
+          <thead>
+            <tr>
+              {home.tableCols.map((col) => (
+                <th>{col}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {home.tableRows.map((row) => (
+              <tr>
+                <td class="a">{row.file}</td>
+                <td class="b">{row.carries}</td>
+                <td><span class={`status ${row.status}`}>{row.label}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
 
-    <section class="py-24 border-t border-hairline" data-reveal>
-      <div class="max-w-2xl">
-        <h2 class="font-serif text-4xl leading-[45px] tracking-tight text-ink">{tool.aboutTitle}</h2>
+    <!-- About, this tool's own copy -->
+    <section class="block" id="about" data-reveal>
+      <div class="about-body">
+        <h2>{tool.aboutTitle}</h2>
         {tool.aboutParas.map((p) => (
-          <p class="font-serif text-[17px] leading-[26px] text-muted mt-5" set:html={p} />
+          <p set:html={p} />
         ))}
       </div>
     </section>
 
     {tool.faqItems && (
-      <div id="faq" class="border-t border-hairline">
+      <div id="faq">
         <Faq heading={chrome.faqHeading} sub={tool.faqSub} items={tool.faqItems} />
       </div>
     )}
+
+    <!-- CTA banner -->
+    <section class="cta-banner" data-reveal>
+      <h2>{home.ctaTitle}</h2>
+      <a href="#tool">{home.ctaBtn}</a>
+    </section>
   </div>
 </Layout>

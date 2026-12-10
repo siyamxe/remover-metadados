@@ -32,6 +32,8 @@ export const ES: LocaleContent = {
     metaDesc: 'Elimina metadatos de fotos y PDF gratis, directo en el navegador. Sin subir archivos, sin registro. Los metadatos se van, la imagen y el documento quedan intactos.',
     heroH1: 'Eliminar Metadatos',
     heroSub: 'Gratis, directo en el navegador. Tus archivos nunca salen de tu dispositivo.',
+    heroBadge: '100% en tu dispositivo',
+    heroStrong: 'Gratis · Sin registro · Sin envío',
     howtoTitle: '¿Cómo eliminar metadatos?',
     howtoSteps: [
       'Suelta un archivo en la casilla o haz clic para elegirlo en tu dispositivo.',
@@ -73,6 +75,22 @@ export const ES: LocaleContent = {
       },
     ],
     schemaDesc: 'Elimina metadatos de fotos y PDF gratis, directo en el navegador, sin subir archivos. Los metadatos se van, el contenido queda intacto.',
+    pastels: [
+      { title: 'Lo que sale', text: 'EXIF, GPS, XMP, IPTC, autor, fechas y comentarios. Todo lo oculto del archivo sale, campo por campo.' },
+      { title: 'Lo que queda', text: 'Los píxeles de la foto, las páginas del PDF y el perfil de color ICC. El contenido queda exactamente como estaba.' },
+      { title: 'Dónde queda', text: 'En tu dispositivo. Nada se sube a un servidor, nada se guarda y nada se comparte.' },
+    ],
+    tableKicker: 'Lo que lleva cada archivo',
+    tableCols: ['Archivo', 'Lo que lleva', 'Aquí'],
+    tableRows: [
+      { file: 'Foto', carries: 'EXIF, GPS, cámara, objetivo y fecha', status: 'clean', label: 'Limpia' },
+      { file: 'PDF', carries: 'Autor, título, programa y fechas', status: 'clean', label: 'Limpia' },
+      { file: 'Documento', carries: 'Autor, empresa y editor', status: 'view', label: 'Solo ver' },
+      { file: 'Vídeo', carries: 'Dispositivo, codificador y fecha', status: 'view', label: 'Solo ver' },
+      { file: 'Audio', carries: 'Artista, álbum y portada', status: 'view', label: 'Solo ver' },
+    ],
+    ctaTitle: 'Limpia tu próximo archivo ahora',
+    ctaBtn: 'Subir un archivo',
   },
   hub: {
     metaTitle: 'Herramientas · Eliminar Metadatos',

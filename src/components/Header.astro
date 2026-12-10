@@ -10,12 +10,12 @@ const { locale = 'pt', alternates = null } = Astro.props;
 const chrome = locale === 'en' ? EN_CHROME : getContent(locale)!.chrome;
 const L = (p: string) => localePath(locale, p);
 
-const navCopy: Record<Locale, { tools: string; howItWorks: string; faq: string; contact: string; cta: string; menu: string; theme: string; remover: string; viewer: string; editor: string }> = {
-  pt: { tools: 'Ferramentas', howItWorks: 'Como funciona', faq: 'FAQ', contact: 'Contato', cta: 'Remover metadados', menu: 'Abrir menu', theme: 'Trocar tema', remover: 'Remover Metadados', viewer: 'Ver Metadados', editor: 'Editar Metadados' },
-  en: { tools: 'Tools', howItWorks: 'How it works', faq: 'FAQ', contact: 'Contact', cta: 'Remove metadata', menu: 'Open menu', theme: 'Switch theme', remover: 'Metadata Remover', viewer: 'View Metadata', editor: 'Edit Metadata' },
-  es: { tools: 'Herramientas', howItWorks: 'Cómo funciona', faq: 'FAQ', contact: 'Contacto', cta: 'Eliminar metadatos', menu: 'Abrir menú', theme: 'Cambiar tema', remover: 'Eliminar Metadados', viewer: 'Ver Metadados', editor: 'Editar Metadados' },
-  fr: { tools: 'Outils', howItWorks: 'Comment ça marche', faq: 'FAQ', contact: 'Contact', cta: 'Supprimer les métadonnées', menu: 'Ouvrir le menu', theme: 'Changer de thème', remover: 'Supprimer les Métadonnées', viewer: 'Voir les Métadonnées', editor: 'Modifier les Métadonnées' },
-  de: { tools: 'Tools', howItWorks: 'So funktioniert es', faq: 'FAQ', contact: 'Kontakt', cta: 'Metadaten entfernen', menu: 'Menü öffnen', theme: 'Design wechseln', remover: 'Metadaten Entfernen', viewer: 'Metadaten Ansehen', editor: 'Metadaten Bearbeiten' },
+const navCopy: Record<Locale, { cta: string; menu: string; theme: string; remover: string; viewer: string; editor: string }> = {
+  pt: { cta: 'Remover metadados', menu: 'Abrir menu', theme: 'Trocar tema', remover: 'Remover Metadados', viewer: 'Ver Metadados', editor: 'Editar Metadados' },
+  en: { cta: 'Remove metadata', menu: 'Open menu', theme: 'Switch theme', remover: 'Metadata Remover', viewer: 'View Metadata', editor: 'Edit Metadata' },
+  es: { cta: 'Eliminar metadatos', menu: 'Abrir menú', theme: 'Cambiar tema', remover: 'Eliminar Metadados', viewer: 'Ver Metadados', editor: 'Editar Metadados' },
+  fr: { cta: 'Supprimer les métadonnées', menu: 'Ouvrir le menu', theme: 'Changer de thème', remover: 'Supprimer les Métadonnées', viewer: 'Voir les Métadonnées', editor: 'Modifier les Métadonnées' },
+  de: { cta: 'Metadaten entfernen', menu: 'Menü öffnen', theme: 'Design wechseln', remover: 'Metadaten Entfernen', viewer: 'Metadaten Ansehen', editor: 'Metadaten Bearbeiten' },
 };
 const nav = navCopy[locale];
 const homePath = L('/');
@@ -31,7 +31,10 @@ const linkCls = 'text-sm text-muted hover:text-ink transition-colors link-slide 
 
 <header class="border-b border-hairline">
   <div class="max-w-[84rem] mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center gap-3 sm:gap-6 h-16">
+    <!-- v5k header: 3 column grid, bar raised to h-14 (was h-16) so the
+         nav sits a little higher. Middle column holds only the three
+         tools, centred. The other section links live in the footer only. -->
+    <div class="relative grid grid-cols-[auto_1fr_auto] items-center gap-3 sm:gap-6 h-14">
       <a href={homePath} class="flex items-center gap-2.5 shrink-0 min-w-0">
         <span class="w-8 h-8 rounded-lg shield-tile grid place-items-center shrink-0" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8V11c0 4.6-3 7.7-7 9.2C8 18.7 5 15.6 5 11V5.8L12 3Z"/><path d="m9 11.2 2.1 2.1L15.4 9"/></svg>
@@ -39,17 +42,21 @@ const linkCls = 'text-sm text-muted hover:text-ink transition-colors link-slide 
         <span class="whitespace-nowrap text-sm sm:text-base font-bold tracking-tight text-ink">{chrome.brand}</span>
       </a>
 
-      <nav class="hidden xl:flex items-center gap-5 ml-4" aria-label="Sections">
-        <a href={L('/tools/remove-image-metadata')} class={linkCls}>{nav.remover}</a>
-        <a href={L('/tools/view-metadata')} class={linkCls}>{nav.viewer}</a>
-        <a href={L('/tools/edit-metadata')} class={linkCls}>{nav.editor}</a>
-        <a href={L('/#howto')} class={linkCls}>{nav.howItWorks}</a>
-        <a href={L('/#faq')} class={linkCls}>{nav.faq}</a>
-        <a href="mailto:hello@removermetadadosonline.com" class={linkCls}>{nav.contact}</a>
+      <!-- Absolutely centred on the viewport so the three tools sit
+           exactly in the middle top, whatever the brand and controls
+           widths are. Grid keeps brand left and controls right. -->
+      <nav class="hidden xl:flex absolute left-1/2 -translate-x-1/2 items-center justify-center gap-6" aria-label="Tools">
+        <a href={L('/tools/remove-image-metadata')} data-tool-link="remover" class={linkCls}>{nav.remover}</a>
+        <a href={L('/tools/view-metadata')} data-tool-link="view" class={linkCls}>{nav.viewer}</a>
+        <a href={L('/tools/edit-metadata')} data-tool-link="edit" class={linkCls}>{nav.editor}</a>
       </nav>
 
-      <div class="flex items-center gap-2 sm:gap-3 ml-auto">
-        <div class="relative flex items-center">
+      <div class="flex items-center gap-2 sm:gap-3 justify-self-end">
+        <!-- Language picker raised 3px so its dropdown sits a little
+             higher, closer to the header. The native select menu itself
+             is drawn by the browser/OS, so the control position is what
+             moves it, there is no custom menu to offset. -->
+        <div class="relative flex items-center -translate-y-[3px]">
           <svg class="absolute left-2.5 pointer-events-none text-muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           <select id="langSelect" aria-label="Language" data-picker-alternates={alternates ? JSON.stringify(alternates) : undefined} class="appearance-none border border-hairline bg-card text-muted rounded-full pl-7 pr-6 py-1.5 text-[12px] sm:text-[13px] font-medium cursor-pointer max-w-[6rem] sm:max-w-none">
             {langOptions.map((o) => (
@@ -69,25 +76,35 @@ const linkCls = 'text-sm text-muted hover:text-ink transition-colors link-slide 
       </div>
     </div>
   </div>
-  <nav id="mobile-menu" class="hidden xl:hidden border-t border-hairline" aria-label="Mobile">
-    <div class="px-6 py-3 flex flex-col">
-      <a href={L('/tools/remove-image-metadata')} class="px-3 py-2.5 text-sm font-semibold text-ink hover:text-ink">{nav.remover}</a>
-      <a href={L('/tools/view-metadata')} class="px-3 py-2.5 text-sm font-semibold text-ink hover:text-ink">{nav.viewer}</a>
-      <a href={L('/tools/edit-metadata')} class="px-3 py-2.5 text-sm font-semibold text-ink hover:text-ink">{nav.editor}</a>
-      <a href={L('/tools')} class="px-3 py-2.5 text-sm text-muted hover:text-ink">{nav.tools}</a>
-      <a href={L('/tools/remove-image-metadata')} class="px-3 py-2.5 text-sm text-muted hover:text-ink">{chrome.toolRemoveImage}</a>
-      <a href={L('/tools/remove-pdf-metadata')} class="px-3 py-2.5 text-sm text-muted hover:text-ink">{chrome.toolRemovePdf}</a>
-      <a href={L('/tools/view-metadata')} class="px-3 py-2.5 text-sm text-muted hover:text-ink">{chrome.toolViewMetadata}</a>
-      <a href={L('/tools/edit-metadata')} class="px-3 py-2.5 text-sm text-muted hover:text-ink">{chrome.toolEditMetadata}</a>
-      <a href={L('/#howto')} class="px-3 py-2.5 text-sm text-muted hover:text-ink">{nav.howItWorks}</a>
-      <a href={L('/#faq')} class="px-3 py-2.5 text-sm text-muted hover:text-ink">{nav.faq}</a>
-      <button type="button" class="theme-toggle px-3 py-2.5 text-sm text-muted hover:text-ink text-left">{nav.theme}</button>
+  <!-- Mobile menu: only the three tools, directly below the header bar,
+       tighter padding so it opens just below the header, not far down. -->
+  <nav id="mobile-menu" class="hidden xl:hidden border-t border-hairline mt-0" aria-label="Mobile">
+    <div class="px-6 py-2 flex flex-col">
+      <a href={L('/tools/remove-image-metadata')} data-tool-link="remover" class="px-3 py-2 text-sm font-semibold text-ink hover:text-ink">{nav.remover}</a>
+      <a href={L('/tools/view-metadata')} data-tool-link="view" class="px-3 py-2 text-sm font-semibold text-ink hover:text-ink">{nav.viewer}</a>
+      <a href={L('/tools/edit-metadata')} data-tool-link="edit" class="px-3 py-2 text-sm font-semibold text-ink hover:text-ink">{nav.editor}</a>
+      <button type="button" class="theme-toggle px-3 py-2 text-sm text-muted hover:text-ink text-left">{nav.theme}</button>
       <a href="#tool" class="inline-flex btn-pill mt-2 self-start">{nav.cta}<span class="btn-arrow" aria-hidden="true">→</span></a>
     </div>
   </nav>
   <script is:inline>
     document.getElementById('menu-btn')?.addEventListener('click', function () {
       document.getElementById('mobile-menu')?.classList.toggle('hidden');
+    });
+    /* In-place tool switching (v5m-tool): on a page that has the
+       tool, a nav tool click swaps the tool in place instead of
+       reloading the page. window.__mrSetMode is exposed by
+       MetadataTool; on pages without the tool (Privacy, Terms,
+       tools hub, 404, 500) it is undefined and the link navigates
+       normally to the tool page, which loads with that mode. */
+    document.querySelectorAll('[data-tool-link]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (typeof window.__mrSetMode === 'function') {
+          e.preventDefault();
+          window.__mrSetMode(a.getAttribute('data-tool-link'));
+          document.getElementById('mobile-menu')?.classList.add('hidden');
+        }
+      });
     });
     /* Theme toggle: flips .dark on <html>, persists the choice, and
        updates the browser chrome colour and aria-pressed so the

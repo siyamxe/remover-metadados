@@ -32,11 +32,22 @@ export interface HomeAboutSection {
   p: string;
 }
 
+export interface TableRow {
+  file: string;
+  carries: string;
+  status: 'clean' | 'view';
+  label: string;
+}
+
 export interface HomeContent {
   metaTitle: string;
   metaDesc: string;
   heroH1: string;
   heroSub: string;
+  /** Pill above the hero h1, preview heroBadge. */
+  heroBadge: string;
+  /** Bold line above the hero sub, preview "Grátis · Sem cadastro · Sem envio". */
+  heroStrong: string;
   howtoTitle: string;
   howtoSteps: string[];
   faqSub: string;
@@ -45,6 +56,15 @@ export interface HomeContent {
   aboutIntro: string[];
   aboutSections: HomeAboutSection[];
   schemaDesc: string;
+  /** Preview pastel trio: what goes out, what stays, where it stays. */
+  pastels: BenefitItem[];
+  /** Comparison table: what each file type carries. */
+  tableKicker: string;
+  tableCols: [string, string, string];
+  tableRows: TableRow[];
+  /** CTA banner at the end of the page. */
+  ctaTitle: string;
+  ctaBtn: string;
 }
 
 export interface HubContent {

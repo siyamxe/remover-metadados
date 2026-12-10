@@ -1,16 +1,31 @@
 ---
 /**
- * HomePage, v5 editorial, original layout.
- * Split hero: large sans statement left, smaller editorial intro
- * right. The tool sits on the cool slate field under a 1px rule.
- * One large light gray featured panel holds what goes out, what stays,
- * and where it stays. Then an editorial numbered HowTo, a ruled
- * comparison table of what each file type carries, a narrow serif
- * About column, FAQ, and a ruled closing line. No cards, no pastel
- * fills, no shadows, no gradients.
+ * HomePage, v5m: the Space preview's layout, ported.
+ * Order: hero-grid (badge pill, big h1 with the last word in serif
+ * italic blue, bold sub line plus serif intro), the tool in its card,
+ * the flat pastel trio, "Como funciona" as pill step tabs with a step
+ * panel, the comparison table in a card, About, FAQ, CTA banner,
+ * light gray footer (in Layout). The preview's own copy is in the
+ * content files (home.pastels, home.tableRows, heroBadge, heroStrong,
+ * ctaTitle/ctaBtn); the pt pastel text matches the preview exactly.
+ *
+ * v5l scroll fix, kept: the hero has NO data-reveal and the h1/sub
+ * have reserved heights. The h1 reserves 148px below lg (3 lines at
+ * the 2.9rem mobile size) and 219px at lg and up (3 lines at the
+ * 4.6rem desktop size: the French remover h1s wrap to 3 lines in the
+ * hero column, and without the 219px reserve those pages sat 71px
+ * lower than every other tool page). The sub reserves 124px below
+ * lg, where the grid stacks. Before v5l the hero was a different
+ * height on every tool, so #tool sat in a different place
+ * on every tool page and switching tools read as "the page scrolls
+ * a little". The heroIn load animation (Layout) runs once on page
+ * load only; it is not a scroll reveal and never replays on a tool
+ * switch. The hero carries per-mode h1/sub strings as data
+ * attributes so JS can swap the hero in place without a reload.
  */
 import Layout from '../layouts/Layout.astro';
 import MetadataTool from './MetadataTool.astro';
+import Benefits from './Benefits.astro';
 import HowTo from './HowTo.astro';
 import Faq from './Faq.astro';
 import { alternatesFor, type Locale } from '../i18n/dict';
@@ -22,24 +37,8 @@ interface Props {
 const { locale } = Astro.props;
 const content = getContent(locale)!;
 const home = content.home;
+const tools = content.tools;
 const chrome = content.chrome;
-
-const kickerCopy: Record<Locale, string> = {
-  pt: 'Ferramenta gratuita · No navegador',
-  en: 'Free tool · In your browser',
-  es: 'Herramienta gratuita · En tu navegador',
-  fr: 'Outil gratuit · Dans votre navigateur',
-  de: 'Kostenloses Tool · Im Browser',
-};
-
-const featuredCopy: Record<Locale, { label: string; title: string; intro: string; cols: [string, string][] }> = {
-  pt: { label: 'Em destaque', title: 'Nada sai do seu aparelho.', intro: 'A limpeza acontece aqui, no seu navegador. O arquivo que entra é o mesmo que sai, só sem o que estava escondido nele.', cols: [['O que sai', 'EXIF, GPS, XMP, IPTC, autor, datas e comentários. Tudo o que estava escondido no arquivo sai, campo por campo.'], ['O que fica', 'Os pixels da foto, as páginas do PDF e o perfil de cores ICC. O conteúdo fica exatamente como estava.'], ['Onde fica', 'No seu aparelho. Nada é enviado para um servidor, nada é guardado e nada é compartilhado.']] },
-  en: { label: 'Featured', title: 'Nothing leaves your device.', intro: 'Cleaning happens here, in your browser. The file that goes in is the same one that comes out, only without what was hidden in it.', cols: [['What goes out', 'EXIF, GPS, XMP, IPTC, author, dates and comments. Everything hidden in the file goes, field by field.'], ['What stays', 'The photo pixels, the PDF pages and the ICC colour profile. The content stays exactly as it was.'], ['Where it stays', 'On your device. Nothing is uploaded to a server, nothing is stored and nothing is shared.']] },
-  es: { label: 'Destacado', title: 'Nada sale de tu dispositivo.', intro: 'La limpieza ocurre aquí, en tu navegador. El archivo que entra es el mismo que sale, solo sin lo que estaba oculto en él.', cols: [['Lo que sale', 'EXIF, GPS, XMP, IPTC, autor, fechas y comentarios. Todo lo oculto del archivo sale, campo por campo.'], ['Lo que queda', 'Los píxeles de la foto, las páginas del PDF y el perfil de color ICC. El contenido queda exactamente como estaba.'], ['Dónde queda', 'En tu dispositivo. Nada se sube a un servidor, nada se guarda y nada se comparte.']] },
-  fr: { label: 'À la une', title: 'Rien ne quitte votre appareil.', intro: 'Le nettoyage a lieu ici, dans votre navigateur. Le fichier qui entre est le même qui ressort, sans ce qui y était caché.', cols: [['Ce qui part', 'EXIF, GPS, XMP, IPTC, auteur, dates et commentaires. Tout ce qui était caché dans le fichier part, champ par champ.'], ['Ce qui reste', 'Les pixels de la photo, les pages du PDF et le profil couleur ICC. Le contenu reste exactement comme avant.'], ['Où ça reste', 'Sur votre appareil. Rien n’est envoyé à un serveur, rien n’est gardé et rien n’est partagé.']] },
-  de: { label: 'Im Fokus', title: 'Nichts verlässt Ihr Gerät.', intro: 'Die Bereinigung geschieht hier, in Ihrem Browser. Die Datei, die hineingeht, ist dieselbe, die herauskommt, nur ohne das, was in ihr versteckt war.', cols: [['Was geht raus', 'EXIF, GPS, XMP, IPTC, Autor, Daten und Kommentare. Alles, was in der Datei versteckt war, geht raus, Feld für Feld.'], ['Was bleibt', 'Die Pixel des Fotos, die Seiten des PDFs und das ICC Farbprofil. Der Inhalt bleibt exakt wie er war.'], ['Wo es bleibt', 'Auf Ihrem Gerät. Nichts wird auf einen Server hochgeladen, nichts gespeichert und nichts geteilt.']] },
-};
-const featured = featuredCopy[locale];
 
 const startCopy: Record<Locale, string> = {
   pt: 'Clique em limpar e deixe a ferramenta remover os metadados.',
@@ -57,24 +56,29 @@ const stepLabels: Record<Locale, [string, string, string, string]> = {
 };
 const howtoSteps4 = [home.howtoSteps[0], home.howtoSteps[1], startCopy[locale], home.howtoSteps[2]];
 
-const tableCopy: Record<Locale, { kicker: string; cols: [string, string, string]; rows: [string, string, string][] }> = {
-  pt: { kicker: 'O que cada arquivo carrega', cols: ['Arquivo', 'O que ele carrega', 'Aqui'], rows: [['Foto', 'EXIF, GPS, câmera, lente e data', 'Limpa'], ['PDF', 'Autor, título, programa e datas', 'Limpa'], ['Documento', 'Autor, empresa e editor', 'Só vê'], ['Vídeo', 'Aparelho, codificador e data', 'Só vê'], ['Áudio', 'Artista, álbum e capa', 'Só vê']] },
-  en: { kicker: 'What each file carries', cols: ['File', 'What it carries', 'Here'], rows: [['Photo', 'EXIF, GPS, camera, lens and date', 'Cleans'], ['PDF', 'Author, title, software and dates', 'Cleans'], ['Document', 'Author, company and editor', 'View only'], ['Video', 'Device, encoder and date', 'View only'], ['Audio', 'Artist, album and cover', 'View only']] },
-  es: { kicker: 'Lo que lleva cada archivo', cols: ['Archivo', 'Lo que lleva', 'Aquí'], rows: [['Foto', 'EXIF, GPS, cámara, objetivo y fecha', 'Limpia'], ['PDF', 'Autor, título, programa y fechas', 'Limpia'], ['Documento', 'Autor, empresa y editor', 'Solo ver'], ['Vídeo', 'Dispositivo, codificador y fecha', 'Solo ver'], ['Audio', 'Artista, álbum y portada', 'Solo ver']] },
-  fr: { kicker: 'Ce que porte chaque fichier', cols: ['Fichier', 'Ce qu’il porte', 'Ici'], rows: [['Photo', 'EXIF, GPS, appareil, objectif et date', 'Nettoie'], ['PDF', 'Auteur, titre, logiciel et dates', 'Nettoie'], ['Document', 'Auteur, entreprise et éditeur', 'Voir seulement'], ['Vidéo', 'Appareil, encodeur et date', 'Voir seulement'], ['Audio', 'Artiste, album et pochette', 'Voir seulement']] },
-  de: { kicker: 'Was jede Datei trägt', cols: ['Datei', 'Was sie trägt', 'Hier'], rows: [['Foto', 'EXIF, GPS, Kamera, Objektiv und Datum', 'Bereinigt'], ['PDF', 'Autor, Titel, Software und Daten', 'Bereinigt'], ['Dokument', 'Autor, Firma und Bearbeiter', 'Nur ansehen'], ['Video', 'Gerät, Encoder und Datum', 'Nur ansehen'], ['Audio', 'Künstler, Album und Cover', 'Nur ansehen']] },
-};
-const table = tableCopy[locale];
-const fileTypeSection = home.aboutSections[3];
+/* Hero h1: last word in serif italic blue, as in the preview. */
+const heroWords = home.heroH1.split(' ');
+const heroHead = heroWords.slice(0, -1).join(' ');
+const heroTail = heroWords[heroWords.length - 1];
 
-const closingCopy: Record<Locale, { title: string; sub: string; btn: string }> = {
-  pt: { title: 'Limpe o próximo arquivo agora', sub: 'Grátis, sem cadastro.', btn: 'Remover metadados' },
-  en: { title: 'Clean your next file now', sub: 'Free, no sign up.', btn: 'Remove metadata' },
-  es: { title: 'Limpia tu próximo archivo ahora', sub: 'Gratis, sin registro.', btn: 'Eliminar metadatos' },
-  fr: { title: 'Nettoyez votre prochain fichier maintenant', sub: 'Gratuit, sans inscription.', btn: 'Supprimer les métadonnées' },
-  de: { title: 'Bereinigen Sie jetzt Ihre nächste Datei', sub: 'Kostenlos, ohne Anmeldung.', btn: 'Metadaten entfernen' },
+/* Per-mode hero strings for in-place tool switching (current locale).
+   Remover is the home hero; view and edit have their own h1/lede;
+   the remover image/pdf variants have theirs too. */
+const heroData = {
+  'data-hero-remover-h1': home.heroH1,
+  'data-hero-remover-sub': home.heroSub,
+  'data-hero-image-h1': tools.removeImage.h1,
+  'data-hero-image-sub': tools.removeImage.lede,
+  'data-hero-pdf-h1': tools.removePdf.h1,
+  'data-hero-pdf-sub': tools.removePdf.lede,
+  'data-hero-view-h1': tools.viewMetadata.h1,
+  'data-hero-view-sub': tools.viewMetadata.lede,
+  'data-hero-edit-h1': tools.editMetadata.h1,
+  'data-hero-edit-sub': tools.editMetadata.lede,
 };
-const closing = closingCopy[locale];
+
+const table = home;
+const fileTypeSection = home.aboutSections[3];
 
 const webAppJsonLd = {
   '@context': 'https://schema.org',
@@ -90,68 +94,47 @@ const webAppJsonLd = {
 <Layout title={home.metaTitle} description={home.metaDesc} locale={locale} alternates={alternatesFor('/')}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(webAppJsonLd)} />
 
-  <div class="max-w-[76rem] mx-auto px-6 lg:px-16">
-    <!-- Split hero: large statement left, editorial intro right -->
-    <section class="pt-16 lg:pt-24 pb-16 grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-      <div class="lg:col-span-7" data-reveal>
-        <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-dim">{kickerCopy[locale]}</p>
-        <h1 class="font-sans font-bold text-[44px] leading-[48px] sm:text-[56px] sm:leading-[60px] lg:text-[64px] lg:leading-[70px] tracking-tight text-ink mt-5">{home.heroH1.slice(0, home.heroH1.lastIndexOf(' '))} <span class="font-serif italic font-normal text-blue">{home.heroH1.slice(home.heroH1.lastIndexOf(' ') + 1)}</span></h1>
+  <div class="max-w-[76rem] mx-auto px-5 sm:px-8 lg:px-10">
+    <!-- Suno hero -->
+    <section class="hero" {...heroData}>
+      <div class="hero-grid">
+        <div>
+          <span class="hero-badge">{home.heroBadge}</span>
+          <h1 id="heroTitle" class="min-h-[148px] lg:min-h-[219px]">{heroHead} <em>{heroTail}</em></h1>
+        </div>
+        <p class="sub min-h-[124px] lg:min-h-0"><strong>{home.heroStrong}</strong><span id="heroSub">{home.heroSub}</span></p>
       </div>
-      <div class="lg:col-span-5 lg:pt-24" data-reveal>
-        <p class="font-serif text-[17px] leading-[26px] text-muted">{home.heroSub}</p>
-        <p class="text-sm text-muted leading-relaxed mt-5">{home.aboutIntro[1]}</p>
-        <a href="#howto" class="inline-block mt-6 text-sm font-medium text-blue link-slide">{home.howtoTitle}</a>
-      </div>
-    </section>
 
-    <!-- The tool, on the cool slate field under a rule -->
-    <section class="border-t border-hairline pt-12 pb-4" id="tool">
-      <div class="flex flex-wrap items-baseline justify-between gap-3" data-reveal>
-        <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-dim">{chrome.toolRemoveImage}</p>
-        <p class="text-xs text-dim">JPEG · PNG · WebP · PDF</p>
-      </div>
-      <div class="mt-6 max-w-3xl" data-reveal>
+      <!-- Tool -->
+      <div id="tool" class="tool">
         <MetadataTool mode="image" locale={locale} />
       </div>
     </section>
 
-    <!-- Light gray featured panel -->
-    <section class="feature-panel mt-24 rounded-lg px-6 py-12 sm:px-12 sm:py-16" data-reveal>
-      <p class="feature-muted text-[10px] font-semibold uppercase tracking-[0.14em]">{featured.label}</p>
-      <h2 class="font-sans font-bold text-4xl sm:text-[52px] sm:leading-[52px] tracking-tight mt-4 max-w-2xl">{featured.title}</h2>
-      <p class="feature-muted font-serif text-[17px] leading-[26px] mt-5 max-w-xl">{featured.intro}</p>
-      <div class="grid sm:grid-cols-3 gap-x-16 gap-y-10 mt-12">
-        {featured.cols.map((c) => (
-          <div class="border-t border-white/20 pt-6">
-            <h3 class="text-base font-semibold">{c[0]}</h3>
-            <p class="feature-muted text-sm leading-relaxed mt-2">{c[1]}</p>
-          </div>
-        ))}
-      </div>
-    </section>
+    <!-- Pastel feature trio -->
+    <Benefits locale={locale} />
 
-    <HowTo title={home.howtoTitle} steps={howtoSteps4} labels={stepLabels[locale]} id="howto" kicker={kickerCopy[locale]} />
+    <HowTo title={home.howtoTitle} steps={howtoSteps4} labels={stepLabels[locale]} id="howto" />
 
-    <!-- Comparison table: what each file type carries -->
-    <section class="py-24 border-t border-hairline" data-reveal>
-      <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-dim">{table.kicker}</p>
-      <h2 class="font-serif text-4xl leading-[45px] tracking-tight text-ink mt-3 max-w-2xl">{fileTypeSection.h}</h2>
-      <p class="font-serif text-[17px] leading-[26px] text-muted mt-4 max-w-2xl">{fileTypeSection.p}</p>
-      <div class="max-w-3xl mt-10 border-t border-hairline">
-        <table class="w-full text-sm">
+    <!-- Comparison table -->
+    <section class="block" data-reveal>
+      <h2>{table.tableKicker}</h2>
+      <p class="sec-intro">{fileTypeSection.p}</p>
+      <div class="table-card">
+        <table class="compare">
           <thead>
-            <tr class="border-b border-hairline text-left">
-              {table.cols.map((col) => (
-                <th class="py-3.5 pr-4 font-medium text-dim text-[10px] uppercase tracking-[0.14em]">{col}</th>
+            <tr>
+              {table.tableCols.map((col) => (
+                <th>{col}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {table.rows.map((row) => (
-              <tr class="border-b border-hairline">
-                <td class="py-4 pr-4 font-semibold text-ink">{row[0]}</td>
-                <td class="py-4 pr-4 text-muted">{row[1]}</td>
-                <td class="py-4 text-ink">{row[2]}</td>
+            {table.tableRows.map((row) => (
+              <tr>
+                <td class="a">{row.file}</td>
+                <td class="b">{row.carries}</td>
+                <td><span class={`status ${row.status}`}>{row.label}</span></td>
               </tr>
             ))}
           </tbody>
@@ -159,36 +142,30 @@ const webAppJsonLd = {
       </div>
     </section>
 
-    <!-- About, narrow reading column -->
-    <section class="py-24 border-t border-hairline" id="about" data-reveal>
-      <div class="max-w-2xl">
-        <h2 class="font-serif text-4xl leading-[45px] tracking-tight text-ink">{home.aboutHeading}</h2>
+    <!-- About -->
+    <section class="block" id="about" data-reveal>
+      <div class="about-body">
+        <h2>{home.aboutHeading}</h2>
         {home.aboutIntro.map((p) => (
-          <p class="font-serif text-[17px] leading-[26px] text-muted mt-5">{p}</p>
+          <p>{p}</p>
         ))}
-        {home.aboutSections.map((s, i) => {
-          if (i === 3) return null;
-          return (
-            <div class="mt-10">
-              {i !== 0 && <h3 class="font-serif text-[25px] leading-[38px] tracking-tight text-ink">{s.h}</h3>}
-              <p class="font-serif text-[17px] leading-[26px] text-muted mt-3">{s.p}</p>
-            </div>
-          );
-        })}
+        {home.aboutSections.slice(0, 3).map((s) => (
+          <>
+            <h3>{s.h}</h3>
+            <p>{s.p}</p>
+          </>
+        ))}
       </div>
     </section>
 
-    <div id="faq" class="border-t border-hairline">
+    <div id="faq">
       <Faq heading={chrome.faqHeading} sub={home.faqSub} items={home.faqItems} />
     </div>
 
-    <!-- Ruled closing line -->
-    <section class="py-24 border-t border-hairline flex flex-col sm:flex-row sm:items-end justify-between gap-8" data-reveal>
-      <div>
-        <h2 class="font-sans font-bold text-4xl sm:text-[52px] sm:leading-[52px] tracking-tight text-ink max-w-xl">{closing.title}</h2>
-        <p class="font-serif text-[17px] leading-[26px] text-muted mt-4">{closing.sub}</p>
-      </div>
-      <a href="#tool" class="inline-flex btn-pill shrink-0">{closing.btn}<span class="btn-arrow" aria-hidden="true">→</span></a>
+    <!-- CTA banner -->
+    <section class="cta-banner" data-reveal>
+      <h2>{home.ctaTitle}</h2>
+      <a href="#tool">{home.ctaBtn}</a>
     </section>
   </div>
 </Layout>

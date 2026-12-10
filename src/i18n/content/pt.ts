@@ -32,6 +32,8 @@ export const PT: LocaleContent = {
     metaDesc: 'Remova metadados de fotos e PDFs grátis, direto no navegador. Sem enviar arquivos, sem cadastro. Os metadados saem, a imagem e o documento ficam intactos.',
     heroH1: 'Remover Metadados',
     heroSub: 'Grátis, direto no navegador. Seus arquivos nunca saem do seu aparelho.',
+    heroBadge: '100% no seu aparelho',
+    heroStrong: 'Grátis · Sem cadastro · Sem envio',
     howtoTitle: 'Como remover metadados?',
     howtoSteps: [
       'Solte um arquivo na caixa ou clique para escolher no seu aparelho.',
@@ -73,6 +75,22 @@ export const PT: LocaleContent = {
       },
     ],
     schemaDesc: 'Remova metadados de fotos e PDFs grátis, direto no navegador, sem enviar arquivos. Os metadados saem, o conteúdo fica intacto.',
+    pastels: [
+      { title: 'O que sai', text: 'EXIF, GPS, XMP, IPTC, autor, datas e comentários. Tudo o que estava escondido no arquivo sai, campo por campo.' },
+      { title: 'O que fica', text: 'Os pixels da foto, as páginas do PDF e o perfil de cores ICC. O conteúdo fica exatamente como estava.' },
+      { title: 'Onde fica', text: 'No seu aparelho. Nada é enviado para um servidor, nada é guardado e nada é compartilhado.' },
+    ],
+    tableKicker: 'O que cada arquivo carrega',
+    tableCols: ['Arquivo', 'O que ele carrega', 'Aqui'],
+    tableRows: [
+      { file: 'Foto', carries: 'EXIF, GPS, câmera, lente e data', status: 'clean', label: 'Limpa' },
+      { file: 'PDF', carries: 'Autor, título, programa e datas', status: 'clean', label: 'Limpa' },
+      { file: 'Documento', carries: 'Autor, empresa e editor', status: 'view', label: 'Só vê' },
+      { file: 'Vídeo', carries: 'Aparelho, codificador e data', status: 'view', label: 'Só vê' },
+      { file: 'Áudio', carries: 'Artista, álbum e capa', status: 'view', label: 'Só vê' },
+    ],
+    ctaTitle: 'Limpe o próximo arquivo agora',
+    ctaBtn: 'Enviar um arquivo',
   },
   hub: {
     metaTitle: 'Ferramentas · Remover Metadados',

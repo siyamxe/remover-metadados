@@ -1,4 +1,211 @@
-# Metadata Remover, Design System, v5j
+# Metadata Remover, Design System, v5m-layout
+
+## v5m-tool: Space preview tool behaviour ported into Astro (behaviour only)
+
+Behaviour only, on top of the v5m-layout commit (8e522e0). No layout
+change, no push, no deploy, no domain. The preview file
+(workspace/your_files/metadata-remover-preview/
+metadata-remover-preview.html) is the reference; its setMode /
+syncHero / setTopTool are now the Astro site's in-place switcher.
+
+- One tool instance, mutable mode. MetadataTool.astro used to render
+  one fixed mode per page (server conditionals chose the button and
+  the preserve row). It now renders all three actions (Clean, Save,
+  viewer link) and the preserve row in every mode, and the client
+  script shows exactly one. `mode` is a `let`, not a `const`.
+  Switching calls resetAll, then syncs the formats line, the file
+  input accept list, the visible action, the preserve row, the
+  progress title and step 2 label (Saving / Writing new fields in
+  edit mode), and the results panel sub. The engine itself
+  (parsers, cleaners, edit writers, progress, backup JSON) is
+  untouched.
+- Header nav switches in place. The three desktop and three mobile
+  nav links carry data-tool-link (remover / view / edit). The header
+  script intercepts the click only when window.__mrSetMode exists,
+  which MetadataTool exposes; on pages without the tool (Privacy,
+  Terms, tools hub, 404, 500) it is undefined and the link navigates
+  normally to the tool page, which loads with that mode active. The
+  viewer panel's own link back to the remover is wired the same way
+  inside the tool script. The v5k header layout is untouched.
+- Hero, title, URL, nav highlight. syncHero reads the h1/sub for
+  the new mode from the .hero data attributes, rebuilds the h1 with
+  the last word in a serif italic blue em (as the server render
+  does), and sets document.title from per-mode meta titles embedded
+  as JSON (mrModeMeta: titles, paths, remover href, home path).
+  pushState moves the URL to that tool's page in the current locale
+  (pt /tools/view-metadata/, en /en/tools/edit-metadata/, and so
+  on). popstate switches in place too, including back to the
+  homepage, which restores the remover mode and the home hero. The
+  active nav link gets .mr-nav-active (ink, semibold, underline)
+  and aria-current="page".
+- No scroll move. The switcher never scrolls, focuses, or
+  re-renders anything above the tool, and it never replays the hero
+  load animation. Verified in headless Chromium: scrollY 600
+  desktop and 500 mobile is exactly unchanged after each switch,
+  and #tool stays at 445.8px at 1440 and 494.8px at 390. The PDF
+  remover has no header entry, exactly like the preview's top nav:
+  it is only the initial mode of its own page, and the header
+  Remover entry always opens the image remover.
+- Results wording per tool. The viewer sub now reads as read only
+  in all 5 locales (new whatsInFileSubView strings in toolui.ts:
+  nothing is removed here), never "processing removes this". The
+  editor sub reads as edit the fields below (whatsInFileSubEdit).
+  Edit mode still shows the edit form and the success panel shows
+  changed fields, not Before / After.
+- What differs from the preview, and why. The preview swaps only
+  the hero sub and document.title; it never changes the h1 text.
+  The task required the h1 to change per tool, so this port swaps
+  the h1 too, using the data attributes the layout agent added.
+  The preview's whatsInFileSubView / whatsInFileSubEdit keys do not
+  exist in its own dictionary (it falls back to the remover text),
+  so this port adds real per-mode strings. The preview is a single
+  page with legal pages as hidden divs; Astro is 42 real pages, so
+  pages without the tool fall back to normal navigation, and
+  pushState keeps the URL shareable instead of the preview's
+  in-memory mode. The preview's setMode scrolls the tool into view
+  from footer links; this port never scrolls, because the task
+  requires scrollY to stay exactly the same.
+- Bug fixed along the way. The client script referenced the Astro
+  prop removerHref, which is not in scope in a client script, so
+  the viewer video path would have thrown. It now reads the href
+  from the embedded mrModeMeta JSON.
+- Kept, re-audited in jsdom on the real dist output: remover JPEG
+  10 fields to 0 and PDF 8 fields to 0; Edit Metadata WebP EXIF
+  Make preserved, simple WebP VP8X inserted and editable, JPEG
+  EXIF description changed, PNG zTXt description deduped to one,
+  PDF Producer changed and cleared Title key deleted, download
+  names ending _edited, changed fields shown. Build passes, 42
+  pages, 5 locales, hreflang, sitemap, Privacy/Terms untouched.
+
+## v5m-layout: Space preview layout ported into Astro (layout only)
+
+Layout only. src/components/MetadataTool.astro internals untouched,
+Header.astro untouched, no push, no deploy, no domain. The preview
+file (workspace/your_files/metadata-remover-preview/
+metadata-remover-preview.html) is the reference; the Astro site now
+renders its layout and section order on every page.
+
+- HomePage and ToolPage rebuilt to the same unified layout: Suno
+  hero-grid (badge pill, big h1 with the last word in serif italic
+  blue, bold sub line plus serif intro), the tool in its card, the
+  flat pastel trio, "Como funciona" as pill step tabs with a step
+  panel, the comparison table in a card, About, FAQ, CTA banner,
+  light gray footer. The v5 editorial layout is gone: no split hero,
+  no gray featured panel, no editorial numbered HowTo, no ruled
+  table, no ruled closing line.
+- Hero: h1 id heroTitle, sub span id heroSub. The h1 splits on the
+  last word, which renders in Fraunces italic blue, as in the
+  preview. Every hero carries per-mode h1/sub strings as data
+  attributes (data-hero-remover/image/pdf/view/edit-h1/sub, current
+  locale) so JS can swap the hero in place without a reload. The
+  in-place tool switching JS itself is NOT done here; that is the
+  behaviour agent's job.
+- Tokens in Layout.astro are the preview's exact values, both
+  themes: light canvas #f5f6f8, surface #ebedf1, card #ffffff,
+  ink #0a0a0c, muted #4f5561, hairline #dde1e8, black CTA, single
+  blue #0B4FE3, footer #e7eaef; dark canvas #05070d, card #0a0f1c,
+  ink #f2f5fb, footer #1c2434, blue #0B4FE3 / deep #9dbdff.
+  Radius 8px everywhere, including buttons (the old pill buttons
+  are now 8px with the preview's blue slide-in hover). Light mode
+  default, never follows system dark.
+- Animations ported: heroIn .7s with .08/.16/.24s stagger
+  (badge, h1, sub, tool card), scroll fade-up/reveal .75s ease
+  with 20px rise, blink, scanline, shimmer, panelIn, pulse, pop,
+  menuIn, plus the preview's dropzone/progress/panel/errorbox/
+  warnbox classes for the tool to use. Reduced motion disables
+  all animation and shows reveal content immediately.
+- Pastel trio (Benefits.astro): the class names are the preview's
+  (pastels, pastel rose/teal/yel) and so is the render: flat,
+  transparent columns with a 3px top rule (blue on the middle one)
+  and mono 01/02/03 numbers, not filled pastel cards. Copy moved
+  from HomePage locals into home.pastels so both pages share it.
+- Step tabs (HowTo.astro): segmented track, active pill in black
+  CTA colour, mono step number plus serif step text below. Clicking
+  a pill swaps the panel in place; step 1 is server rendered so the
+  panel is never empty without JS. Verified by clicking Limpar on
+  the home page: panel becomes 03 with the clean step text.
+- Comparison table: the preview's table-card with a surface header
+  row, serif second column, and status pills (green Limpa, gray
+  Só vê). On mobile it becomes one card per row, as in the preview.
+  Copy is home.tableRows (moved from HomePage locals), table intro
+  is the existing aboutSections[3] paragraph.
+- About keeps the existing copy (home aboutIntro plus the first
+  three aboutSections on HomePage; each tool's own aboutTitle and
+  aboutParas on ToolPage). FAQ keeps native details rows with the
+  preview's hover colour and rotating chevron, plus FAQPage JSON-LD.
+  CTA banner is the preview's gray panel with blue radial glows and
+  a black button. Footer is the preview's gray footer with the brand
+  column, serif tagline, blue "100% NO SEU APARELHO" pill, contact
+  line, and Tools / Resources / Legal / Languages columns; the
+  preview's footer buttons are real page links here, and its
+  decorative social icons were left out (no social accounts exist).
+- Copy: the preview file carries only its pt default text in the
+  HTML; its I18N dictionary is not in the file (the scripts expect
+  a window.I18N that is never defined there). So pt copy comes from
+  the preview, and en/es/fr/de reuse the Astro content strings
+  that already said the same thing. New content fields, all 5
+  locales: heroBadge, heroStrong, pastels, tableKicker, tableCols,
+  tableRows, ctaTitle, ctaBtn. The en/es/fr/de heroStrong and CTA
+  strings are translations of the preview's pt lines, since the
+  preview has no other-locale source for them.
+- v5l kept and extended: hero and #tool have no data-reveal, and
+  the reserved heights are now h1 min-h 148px below lg and 219px
+  at lg and up, sub min-h 124px below lg. The 219px exists because
+  the French remover h1s wrap to 3 lines in the desktop hero
+  column; without it those two pages sat 71px lower than every
+  other tool page. Measured after the change: #tool sits at exactly
+  446px at 1440 and 495px at 390, on all 5 tool/home pages in all
+  5 locales. Known limit: in the 640-1023px band the 148px reserve
+  does not cover a 3-line h1 at the 4.2rem size, so the French
+  remover pages can sit up to ~58px lower there; the verified
+  sizes (1440, 390) are exact.
+- Differences from the preview, deliberate: the preview's "25 MB"
+  limit note is NOT ported (the tool is unlimited); the header is
+  the v5k Astro header, not the preview header (three tools
+  centred, 56px, language picker raised); the preview's in-page
+  legal sections are not ported (Privacy/Terms are real Astro
+  pages, untouched); footer links are real page links, not
+  mode-switch buttons; the tool card wraps the Astro MetadataTool
+  instead of the preview's inline tool markup.
+- Verification: npm run build passes, 42 pages. dist grep: zero
+  long dashes (U+2014/U+2013), zero "25 MB", zero "3 files", zero
+  personal Gmail. New screenshots in preview/:
+  v5m-layout-pt-home-desktop-1440.png,
+  v5m-layout-pt-home-mobile-390.png,
+  v5m-layout-pt-view-desktop-1440.png,
+  v5m-layout-pt-view-mobile-390.png.
+- NOT done here: the in-place tool switching JS (other agent's
+  job); the hub page (src/pages/tools/index.astro) still uses the
+  old editorial layout and was left alone.
+
+## v5k: header, three tools centred in the middle top
+
+User, with red circled screenshots of the live header: "remove the
+options on the top and place the three tools at middle top, and the
+drop down option should be a lillte bit higher". Nothing else changed:
+black and light blue #0B4FE3, light gray featured panel, no custom
+cursor, light mode default, unlimited, 42 pages.
+
+- Removed from the top header, desktop and mobile: How it works,
+  FAQ and Contact. They live in the footer only, where they already
+  exist and work, and the footer is unchanged.
+- The top header nav now holds only the three tools, Metadata
+  Remover, View Metadata, Edit Metadata, in all 5 locales. The
+  header bar is a 3 column grid, brand left, controls right, and
+  the nav is absolutely centred on the viewport (left-1/2,
+  -translate-x-1/2), so the three tools sit exactly in the middle
+  top, evenly spaced, on one line at desktop widths, whatever the
+  brand and controls widths are. The mobile menu lists only the
+  three tools plus theme and CTA.
+- Raised: the header bar went from h-16 (64px) to h-14 (56px), so
+  the nav sits a little higher on the page, with no overlap and no
+  clipping. The language picker control is raised a further 3px
+  (-translate-y-[3px]), which brings its menu a little higher,
+  closer to the header. Honest limit: the picker is a native
+  <select>, its popup menu is drawn by the browser/OS, not by the
+  page, so the control position is what moves it, there is no
+  custom menu to offset. The mobile menu sits directly below the
+  header bar with tighter padding (py-2), not far down the page.
 
 ## v5j: Edit Metadata finished properly, top 3 audit gaps closed
 

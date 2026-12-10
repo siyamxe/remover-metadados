@@ -41,6 +41,9 @@ export const MR: Record<Locale, Record<string, string>> = {
     orientationNote: 'This photo had a rotation flag. The cleaned copy keeps the stored pixels, so check how it looks before sharing.',
     whatsInFile: 'What is in your file',
     whatsInFileSub: 'This is what a platform or anyone you share with can read right now. Processing removes it.',
+    whatsInFileSubView: 'This is what a platform or anyone you share with can read right now. Read only here, nothing is removed.',
+    whatsInFileSubEdit: 'This is what a platform or anyone you share with can read right now. Edit the fields below, everything else stays as it was.',
+
     c2paWarn: 'Content Credentials found. This file carries a C2PA or XMP record that can link it to its source.',
     gpsWarn: 'Location found. This file contains GPS coordinates that can reveal where it was taken.',
     preserveLabel: 'Preserve original quality',
@@ -121,6 +124,9 @@ export const MR: Record<Locale, Record<string, string>> = {
     orientationNote: 'Esta foto tinha um marcador de rotação. A cópia limpa mantém os pixels gravados, então confira como ela ficou antes de compartilhar.',
     whatsInFile: 'O que está no seu arquivo',
     whatsInFileSub: 'Isto é o que uma plataforma ou qualquer pessoa com quem você compartilha pode ler agora. O processamento remove isso.',
+    whatsInFileSubView: 'Isto é o que uma plataforma ou qualquer pessoa com quem você compartilha pode ler agora. Só leitura, nada é removido aqui.',
+    whatsInFileSubEdit: 'Isto é o que uma plataforma ou qualquer pessoa com quem você compartilha pode ler agora. Edite os campos abaixo, o resto fica como estava.',
+
     c2paWarn: 'Credenciais de Conteúdo encontradas. Este arquivo carrega um registro C2PA ou XMP que pode revelar a sua origem.',
     gpsWarn: 'Localização encontrada. Este arquivo contém coordenadas GPS que podem revelar onde ele foi tirado.',
     preserveLabel: 'Preservar a qualidade original',
@@ -201,6 +207,9 @@ export const MR: Record<Locale, Record<string, string>> = {
     orientationNote: 'Esta foto tenía un marcador de rotación. La copia limpia conserva los píxeles guardados, así que revisa cómo se ve antes de compartirla.',
     whatsInFile: 'Qué hay en tu archivo',
     whatsInFileSub: 'Esto es lo que una plataforma o cualquier persona con la que compartas puede leer ahora mismo. El procesamiento lo elimina.',
+    whatsInFileSubView: 'Esto es lo que una plataforma o cualquier persona con la que compartas puede leer ahora mismo. Solo lectura aquí, no se elimina nada.',
+    whatsInFileSubEdit: 'Esto es lo que una plataforma o cualquier persona con la que compartas puede leer ahora mismo. Edita los campos siguientes, todo lo demás queda como estaba.',
+
     c2paWarn: 'Credenciales de contenido encontradas. Este archivo lleva un registro C2PA o XMP que puede vincularlo con su origen.',
     gpsWarn: 'Ubicación encontrada. Este archivo contiene coordenadas GPS que pueden revelar dónde se tomó.',
     preserveLabel: 'Preservar la calidad original',
@@ -281,6 +290,9 @@ export const MR: Record<Locale, Record<string, string>> = {
     orientationNote: 'Cette photo avait un marqueur de rotation. La copie nettoyée conserve les pixels enregistrés, vérifiez son aspect avant de la partager.',
     whatsInFile: 'Ce que contient votre fichier',
     whatsInFileSub: 'Voici ce qu’une plateforme ou toute personne avec qui vous partagez peut lire en ce moment. Le traitement le supprime.',
+    whatsInFileSubView: 'Voici ce qu’une plateforme ou toute personne avec qui vous partagez peut lire en ce moment. Lecture seule ici, rien n’est supprimé.',
+    whatsInFileSubEdit: 'Voici ce qu’une plateforme ou toute personne avec qui vous partagez peut lire en ce moment. Modifiez les champs ci dessous, tout le reste demeure comme avant.',
+
     c2paWarn: 'Identifiants de contenu trouvés. Ce fichier porte un enregistrement C2PA ou XMP qui peut le relier à sa source.',
     gpsWarn: 'Lieu trouvé. Ce fichier contient des coordonnées GPS qui peuvent révéler où il a été pris.',
     preserveLabel: 'Préserver la qualité d’origine',
@@ -361,6 +373,9 @@ export const MR: Record<Locale, Record<string, string>> = {
     orientationNote: 'Dieses Foto hatte eine Rotationsmarkierung. Die bereinigte Kopie behält die gespeicherten Pixel, also bitte vor dem Teilen prüfen, wie sie aussieht.',
     whatsInFile: 'Was in Ihrer Datei steckt',
     whatsInFileSub: 'Das ist, was eine Plattform oder jede Person, mit der Sie teilen, gerade lesen kann. Die Verarbeitung entfernt es.',
+    whatsInFileSubView: 'Das ist, was eine Plattform oder jede Person, mit der Sie teilen, gerade lesen kann. Hier nur lesbar, nichts wird entfernt.',
+    whatsInFileSubEdit: 'Das ist, was eine Plattform oder jede Person, mit der Sie teilen, gerade lesen kann. Bearbeiten Sie die Felder unten, alles andere bleibt wie es war.',
+
     c2paWarn: 'Inhaltsnachweise gefunden. Diese Datei trägt einen C2PA oder XMP Eintrag, der sie mit ihrer Quelle verknüpfen kann.',
     gpsWarn: 'Ort gefunden. Diese Datei enthält GPS Koordinaten, die verraten können, wo sie aufgenommen wurde.',
     preserveLabel: 'Originalqualität erhalten',
