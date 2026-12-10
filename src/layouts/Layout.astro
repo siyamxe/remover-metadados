@@ -306,6 +306,7 @@ const GTM_ID = 'GTM-MN4R7SQD';
       /* ---------- buttons, preview big-btn / ghost-btn ---------- */
       .btn-pill {
         position: relative; overflow: hidden; z-index: 0;
+        display: inline-flex;
         align-items: center; justify-content: center; gap: 0.5rem;
         border-radius: 8px; padding: 0.95rem 1.25rem; white-space: nowrap;
         background: rgb(var(--cta) / 1); color: rgb(var(--oncta) / 1);
@@ -382,8 +383,9 @@ const GTM_ID = 'GTM-MN4R7SQD';
 
       /* ---------- step tabs, preview .step-tabs ---------- */
       .step-tabs { display: flex; justify-content: flex-start; margin-top: 1.75rem; }
-      .step-tabs .track { display: inline-flex; flex-wrap: wrap; gap: .25rem; background: rgb(var(--surface) / 1); border: 1px solid var(--line); border-radius: 8px; padding: .25rem; }
-      .step-tabs button { border: 0; background: transparent; color: rgb(var(--muted) / 1); border-radius: 6px; padding: .55rem 1.05rem; font-size: .875rem; font-weight: 600; transition: all .25s var(--ease); }
+      .step-tabs .track { display: inline-flex; flex-wrap: nowrap; gap: .25rem; background: rgb(var(--surface) / 1); border: 1px solid var(--line); border-radius: 8px; padding: .25rem; max-width: 100%; }
+      .step-tabs button { border: 0; background: transparent; color: rgb(var(--muted) / 1); border-radius: 6px; padding: .55rem 1.05rem; font-size: .875rem; font-weight: 600; transition: all .25s var(--ease); white-space: nowrap; flex: 1 1 0; min-width: 0; }
+      @media (max-width: 639px) { .step-tabs { width: 100%; } .step-tabs .track { width: 100%; } .step-tabs button { padding: .5rem .3rem; font-size: .8rem; } }
       .step-tabs button:hover { color: rgb(var(--ink) / 1); }
       .step-tabs button.active { background: rgb(var(--cta) / 1); color: rgb(var(--oncta) / 1); }
       .step-panel { max-width: 44rem; margin: 1.75rem 0 0; text-align: left; display: flex; gap: 1.5rem; align-items: baseline; }

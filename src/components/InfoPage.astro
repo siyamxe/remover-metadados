@@ -1,0 +1,50 @@
+---
+/**
+ * InfoPage: About Us and Contact Us pages.
+ * Same editorial composition as LegalPage: kicker, 52px bold sans
+ * display title, thin divider, narrow serif intro, ruled sections
+ * with plain language copy. Contact pages add a mailto button.
+ * The back link uses the same markup as LegalPage (v5p fix: the
+ * btn-pill sweep layer must not leak on inline anchors).
+ */
+import Layout from '../layouts/Layout.astro';
+import { alternatesFor, localePath, type Locale } from '../i18n/dict';
+import type { AboutContent, ContactContent } from '../i18n/about';
+
+interface Props {
+  locale: Locale;
+  path: string;
+  page: AboutContent | ContactContent;
+  email?: string | null;
+  emailLabel?: string | null;
+}
+
+const { locale, path, page, email = null, emailLabel = null } = Astro.props;
+---
+
+<Layout title={page.metaTitle} description={page.metaDesc} locale={locale} alternates={alternatesFor(path)}>
+  <div class="max-w-[76rem] mx-auto px-6 lg:px-16">
+    <section class="pt-16 lg:pt-24 pb-12" data-reveal>
+      <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-dim">{page.kicker}</p>
+      <h1 class="font-sans font-bold text-[44px] leading-[48px] sm:text-[52px] sm:leading-[52px] tracking-tight text-ink mt-5 max-w-3xl">{page.h1}</h1>
+      <p class="font-serif text-[17px] leading-[26px] text-muted mt-5 max-w-2xl">{page.intro}</p>
+    </section>
+
+    <div class="max-w-2xl pb-24">
+      {page.sections.map((s) => (
+        <section class="border-t border-hairline py-10" data-reveal>
+          <h2 class="font-sans font-bold text-[25px] leading-[32px] tracking-tight text-ink">{s.h}</h2>
+          {s.paras.map((p) => (
+            <p class="font-serif text-[17px] leading-[26px] text-muted mt-4">{p}</p>
+          ))}
+        </section>
+      ))}
+      <div class="border-t border-hairline pt-10 flex flex-wrap gap-4">
+        {email && emailLabel && (
+          <a href={`mailto:${email}`} class="btn-pill">{emailLabel}<span class="btn-arrow" aria-hidden="true">→</span></a>
+        )}
+        <a href={localePath(locale, '/tools')} class="btn-pill">{page.backLabel}<span class="btn-arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</Layout>

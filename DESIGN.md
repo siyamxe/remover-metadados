@@ -1,5 +1,43 @@
 # Metadata Remover, Design System, v5o
 
+## v5p: legal-page back button, empty blue rectangle removed
+
+User, with a red circled screenshot of the live Terms page at
+/en/terms/: "there is a problem, here with 2 pages". At the bottom
+of both legal pages, above the footer, a solid blue rectangle with
+no text sat directly left of the black "Back to the tools →"
+button, looking like a second, empty blue button. Nothing else
+changed: black and light blue #0B4FE3, light mode default, header
+with only three tools centred and no black CTA pill, hero
+right-side text raised, tool heroes just the tool name, 42 pages.
+
+- Cause: `.btn-pill` in Layout.astro had `position: relative;
+  overflow: hidden` and a `::before` sweep-fill layer in
+  `--accent-hex` (#0B4FE3) parked at `translateX(-101%)`, but the
+  class set no `display`, so the legal-page anchor stayed
+  `display: inline`. Overflow is ignored on non-replaced inline
+  elements, so the blue sweep layer rendered fully visible
+  immediately left of the black button, same height, no text.
+  LegalPage.astro was the only bare `btn-pill` use; every other
+  use already adds `inline-flex` (MetadataTool, tools hub, 404,
+  500), which is why the bug only showed on Privacy and Terms.
+- Fix: one line in Layout.astro, `.btn-pill` now has
+  `display: inline-flex`. Overflow now clips the `::before`
+  layer, so it is invisible until hover, when it sweeps in over
+  the black background and under the text, as designed. No markup
+  change on either legal page; still exactly one back button per
+  page, "Back to the tools →" / "Voltar às ferramentas →", linking
+  to the tools hub in the page locale.
+- Verified: build 42 pages, zero errors, zero long dashes in dist.
+  All 10 legal pages (Privacy and Terms, pt/en/es/fr/de) have
+  exactly 1 `btn-pill` in the built HTML. Headless Chromium, all
+  checks passed, 0 page errors: one back button with visible
+  text, linking to /tools/ in the page locale, `display:
+  inline-flex`, zero horizontal overflow, no element left of the
+  button, en and pt Terms and Privacy, desktop 1440px and mobile
+  390px. Screenshots checked by eye: single black back button,
+  no blue rectangle, on both pages.
+
 ## v5o: header CTA pill removed, hero right-side text raised
 
 User report, 2026-12-10, screenshot of the live en View Metadata
@@ -726,3 +764,18 @@ button animation, font. So v5 is exactly that system, with an
 original layout that belongs to no reference tool site. The
 engine did not change, only the skin, the layout, and the
 motion layer.
+
+## v5q: CompileFuture checklist, About and Contact as real pages, mobile tabs on one line
+
+- Audit of the CompileFuture Website Checklist, done in the repo only. Domain, favicon and any manual user steps were skipped by the user on 2026-12-10 and are not part of this version.
+- About Us and Contact Us are now real pages, not anchors: /about/ and /contact/ in all 5 locales, 10 new pages, 42 to 52 pages total. Footer About and Contact links now point to the real pages. New component src/components/InfoPage.astro, same editorial layout as LegalPage, copy in src/i18n/about.ts, paths added to LOCALIZED_PATHS so hreflang and sitemap cover them.
+- SEO about copy, 800 to 1200 words about the tool, on the About page in every locale, counted in section paragraphs: pt 1090, en 1086, es 1116, fr 1188, de 1086. Honest, original, no invented claims, no copied competitor text, zero long dashes. Homepage about sections stay as they were.
+- Contact page: email hello@removermetadadosonline.com only, mailto button, what to include in a message, what happens next. Never the personal Gmail anywhere in dist.
+- FAQ: already present, 8 questions on the homepage plus per tool FAQs in all 5 locales, unchanged.
+- Mobile responsive: zero horizontal overflow at 390px on homepage, all tool pages, Privacy, Terms, About, Contact, 404, 500, in pt and en. Headless check note: file:// directory URLs load a directory listing in this Chromium build, so screenshots must use explicit index.html paths.
+- Mobile HowTo step tabs: the track was flex-wrap wrap, so Download fell to a second line at 390px. Now flex-wrap nowrap, buttons flex 1 1 0, smaller padding and font below 639px. All four tabs sit on one line in all 5 locales, verified by measured button tops (one unique top per locale) and a French mobile screenshot.
+- Error pages: 404 and 500 already existed, render, link back to the tools, unchanged.
+- robots.txt: already present in public/, Allow all, Sitemap to removermetadadosonline.com/sitemap-index.xml, unchanged.
+- sitemap.xml: sitemap-index.xml plus sitemap-0.xml, 50 URLs (52 pages minus 404 and 500), 250 hreflang links, About and Contact included with all 5 alternates.
+- Google Analytics: GTM GTM-MN4R7SQD in Layout on all 52 HTML pages, verified in dist.
+- Competitor research: already done before this version (metadata2go.com, privmeta.com, AI Metadata Cleaner, TryWebKits), no action needed.

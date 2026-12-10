@@ -13,7 +13,7 @@ export const HTML_LANG: Record<Locale, string> = { en: "en", pt: "pt-BR", es: "e
 export const OG_LOCALE: Record<Locale, string> = { en: "en_US", pt: "pt_BR", es: "es_ES", fr: "fr_FR", de: "de_DE" };
 
 /** The page types that exist in every locale in Phase 1. */
-export const LOCALIZED_PATHS = ["/", "/tools", "/tools/remove-image-metadata", "/tools/remove-pdf-metadata", "/tools/view-metadata", "/tools/edit-metadata", "/privacy", "/terms"];
+export const LOCALIZED_PATHS = ["/", "/tools", "/tools/remove-image-metadata", "/tools/remove-pdf-metadata", "/tools/view-metadata", "/tools/edit-metadata", "/privacy", "/terms", "/about", "/contact"];
 
 export function localePath(locale: Locale, path: string): string {
   // Keep a #fragment intact: a trailing slash after the fragment

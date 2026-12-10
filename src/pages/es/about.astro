@@ -1,0 +1,9 @@
+---
+import InfoPage from '../../components/InfoPage.astro';
+import { getAbout } from '../../i18n/about';
+
+const locale = 'es' as const;
+const page = getAbout(locale).about;
+---
+
+<InfoPage locale={locale} path="/about" page={page} />
