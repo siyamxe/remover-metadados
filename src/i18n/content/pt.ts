@@ -108,7 +108,7 @@ export const PT: LocaleContent = {
     removeImage: {
       metaTitle: 'Remover Metadados de Imagem, Remover Metadados de Foto Online Grátis · Remover Metadados',
       metaDesc: 'Remova metadados de foto grátis, direto no navegador: EXIF, GPS, XMP e IPTC saem, os pixels ficam intactos. JPG, PNG e WebP, sem enviar arquivos, sem cadastro.',
-      h1: 'Remover Metadados de Imagem',
+      h1: 'Remover Metadados',
       lede: 'Remova metadados de foto grátis, direto no navegador.',
       howtoTitle: 'Como remover metadados de uma foto?',
       howtoSteps: [
@@ -136,7 +136,7 @@ export const PT: LocaleContent = {
     removePdf: {
       metaTitle: 'Remover Metadados de PDF, Limpar Autor e Origem do PDF Grátis · Remover Metadados',
       metaDesc: 'Remova metadados de PDF grátis, direto no navegador: o dicionário Info e o fluxo XMP saem, as páginas e o texto ficam exatamente como estavam. Sem enviar arquivos.',
-      h1: 'Remover Metadados de PDF',
+      h1: 'Remover Metadados',
       lede: 'Remova metadados de PDF grátis, direto no navegador.',
       howtoTitle: 'Como remover metadados de um PDF?',
       howtoSteps: [

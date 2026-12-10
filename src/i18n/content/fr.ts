@@ -108,7 +108,7 @@ export const FR: LocaleContent = {
     removeImage: {
       metaTitle: 'Supprimer les Métadonnées de Photo, Supprimer les Métadonnées d’Image en Ligne Gratuit · Supprimer les Métadonnées',
       metaDesc: 'Supprimez les métadonnées de photo gratuitement, directement dans le navigateur : EXIF, GPS, XMP et IPTC partent, les pixels restent intacts. JPG, PNG et WebP, sans envoi et sans inscription.',
-      h1: 'Supprimer les Métadonnées d’Image',
+      h1: 'Supprimer les Métadonnées',
       lede: 'Supprimez les métadonnées de photo gratuitement, directement dans le navigateur.',
       howtoTitle: 'Comment supprimer les métadonnées d’une photo ?',
       howtoSteps: [
@@ -136,7 +136,7 @@ export const FR: LocaleContent = {
     removePdf: {
       metaTitle: 'Supprimer les Métadonnées de PDF, Nettoyer l’Auteur et l’Origine du PDF Gratuit · Supprimer les Métadonnées',
       metaDesc: 'Supprimez les métadonnées de PDF gratuitement, directement dans le navigateur : le dictionnaire Info et le flux XMP partent, les pages et le texte restent exactement comme avant. Aucun envoi.',
-      h1: 'Supprimer les Métadonnées de PDF',
+      h1: 'Supprimer les Métadonnées',
       lede: 'Supprimez les métadonnées de PDF gratuitement, directement dans le navigateur.',
       howtoTitle: 'Comment supprimer les métadonnées d’un PDF ?',
       howtoSteps: [

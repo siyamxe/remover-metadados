@@ -274,7 +274,18 @@ const GTM_ID = 'GTM-MN4R7SQD';
         font-family: Fraunces, Georgia, serif; font-weight: 300;
         color: rgb(var(--muted) / 1); font-size: 1.18rem; line-height: 1.6;
         animation: heroIn .7s .16s var(--ease) both;
+        /* v5o: raise the right-side hero text a little so the
+           "Free · No sign up · No upload" line and the serif intro
+           sit higher and align better with the hero title on the
+           left, instead of sitting low at the bottom. Stacked
+           (mobile) the negative top margin pulls it up; in the
+           two-column grid (desktop) the bottom margin lifts it
+           inside its end-aligned cell. The grid min-height is
+           unchanged, so the tool below never moves and no scroll
+           jump is reintroduced. */
+        margin-top: -.75rem;
       }
+      @media (min-width: 900px) { .hero .sub { margin-top: 0; margin-bottom: 1.5rem; } }
       @media (min-width: 640px) { .hero .sub { font-size: 1.3rem; } }
       .hero .sub strong {
         font-family: "Inter Variable", system-ui, sans-serif; font-weight: 600;

@@ -1,4 +1,65 @@
-# Metadata Remover, Design System, v5m-layout
+# Metadata Remover, Design System, v5o
+
+## v5o: header CTA pill removed, hero right-side text raised
+
+User report, 2026-12-10, screenshot of the live en View Metadata
+page with the black pill circled in red: "i meant this one".
+A follow-up, same page, arrows pointing up from the right-side
+hero text: "and aslo place this two options a little higher to
+look good" (the "Free · No sign up · No upload" line and the
+serif intro under it).
+
+- Header CTA pill removed. The black "Remove metadata →" pill
+  (desktop, 2xl only) and its mobile-menu copy are deleted from
+  Header.astro, and the now unused `cta` strings are removed
+  from navCopy in all 5 locales. The tool's own buttons inside
+  the tool card (Select a file / Process / Download) are
+  untouched, as are the btn-pill styles, still used by the tool,
+  hub, legal and 404/500 pages. Header is now: brand left, only
+  the three tools absolutely centred, language picker and theme
+  toggle right, no black pill, no empty gap. The earlier
+  DESIGN.md note that the pill "does nothing" on hub/404/500
+  is now moot, it no longer exists anywhere.
+- Hero right-side text raised. In Layout.astro, `.hero .sub`
+  gets `margin-top: -.75rem` below 900px (stacked, pulls it
+  12px closer to the title) and `margin-bottom: 1.5rem` at
+  900px and up (end-aligned grid cell, lifts the block 24px
+  so its bottom sits above the h1 bottom instead of flush
+  with it). One CSS rule in the shared layout, so it applies
+  to the homepage and all tool pages in all 5 locales. The
+  hero-grid min-height and the h1 reserves are unchanged, so
+  the tool below never moves and no scroll jump returns.
+  Measured in headless Chromium, en home 1440px: sub bottom
+  394 vs h1 bottom 418 (was flush), tool top 446 before and
+  after a View switch, scrollY 0. Mobile 390px: tool top 483
+  before and after the switch, no horizontal overflow either
+  width, no page errors.
+
+## v5n: tool hero suffix removed ("from Image" / "from PDF")
+
+User report, 2026-12-10, screenshot of the live en image tool page:
+"why is there 'From Image' remove it". The visible hero on
+/tools/remove-image-metadata/ read "Remove Metadata from Image",
+with "from Image" in blue serif italic on the second line, while
+the homepage hero (and the Space preview) reads just
+"Remove Metadata".
+
+- Only the visible hero changed: tools.removeImage.h1 and
+  tools.removePdf.h1 in all 5 locales now equal the homepage
+  heroH1 for that locale (pt "Remover Metadados", en "Remove
+  Metadata", es "Eliminar Metadatos", fr "Supprimer les
+  Métadonnées", de "Metadaten Entfernen"). The View and Edit
+  heroes were already just the tool name and are unchanged.
+- Unchanged on purpose: metaTitle, metaDesc, schemaName, lede,
+  hub labels (labelRemoveImage / labelRemovePdf) and the top
+  nav tool names, so SEO, the tools hub and the in-place
+  switching keep distinguishing image from PDF. The hero data
+  attributes (data-hero-image-h1 / data-hero-pdf-h1) pick the
+  new strings up automatically, so switching tools in place
+  shows the same short hero.
+- The hero's reserved heights are unchanged: the shorter h1
+  wraps to fewer lines, exactly as the homepage hero already
+  does, so the tool stays in the same place on every switch.
 
 ## v5m-tool: Space preview tool behaviour ported into Astro (behaviour only)
 
