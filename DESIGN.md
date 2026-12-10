@@ -1,4 +1,35 @@
-# Metadata Remover, Design System, v5o
+# Metadata Remover, Design System, v5r
+
+## v5r: step tabs, Download text clear of the track edge
+
+User, with a red circled screenshot of the desktop "How to remove
+metadata?" step tabs: "there is a small issue to fix, the Download
+text got hit with the edge". On desktop the Download text ended
+5px from the track edge (French "Télécharger" 2px, and its text
+even overflowed its button box). Nothing else changed: black and
+light blue #0B4FE3, light mode default, header with only three
+tools centred and no black CTA pill, hero right-side text raised,
+tool heroes just the tool name, 52 pages.
+
+- Cause: the v5q mobile one-line fix made every tab `flex: 1 1 0`
+  with `min-width: 0` at all widths. That forces all four buttons
+  to equal width, and the `inline-flex` track shrink-to-fits to a
+  width smaller than the sum of the buttons' natural widths, so
+  the longest label's text (white-space: nowrap) overflowed its
+  too-narrow button and ended flush against the track's 4px
+  padding. Mobile was borderline too: French "Télécharger" sat
+  8px from the edge.
+- Fix, one rule in Layout.astro: desktop buttons are now
+  `flex: 0 0 auto`, so each button sizes to its own label plus
+  its full 1.05rem padding and the track shrink-to-fits to the
+  true sum. Mobile (max-width 639px) keeps `flex: 1 1 0` and the
+  full-width track so all four tabs stay on one line at 390px,
+  but with a slightly smaller .75rem font, .25rem side padding
+  and .375rem track padding. Measured last-tab text gap to the
+  track edge, headless Chromium: en desktop 5px to 22px, fr
+  desktop 2px to 22px, en mobile 15px to 18px, fr mobile 8px to
+  13px, pt/de mobile 27px to 29px/30px. All four tabs still on
+  one line in every locale, zero horizontal overflow.
 
 ## v5p: legal-page back button, empty blue rectangle removed
 
