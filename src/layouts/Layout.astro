@@ -341,9 +341,11 @@ const GTM_ID = 'GTM-MN4R7SQD';
       .link-slide:hover { background-size: 100% 1px; }
       /* Premium top tool nav (v5s): segmented pill group. The three
          tools sit in one soft pill container with a hairline border
-         and a soft shadow; each tool is its own pill, lifting on
-         hover, and the active tool is a solid black pill (light pill
-         in dark mode, via --cta/--oncta) with a blue glow shadow.
+         and a soft shadow (v5t: shadow softened, less lifted, the
+         old 0 10px 28px -14px / .28 was too popped up); each tool is
+         its own pill, lifting on hover, and the active tool is a
+         solid black pill (light pill in dark mode, via --cta/--oncta)
+         with a blue glow shadow.
          The switcher toggles .mr-nav-active on [data-tool-link];
          the base rule below is kept for non-nav uses of the class. */
       .top-tools {
@@ -355,7 +357,7 @@ const GTM_ID = 'GTM-MN4R7SQD';
         padding: 4px; border-radius: 9999px;
         background: rgb(var(--card) / 1);
         border: 1px solid rgb(var(--hairline) / 1);
-        box-shadow: 0 1px 2px rgb(var(--ink) / .05), 0 10px 28px -14px rgb(var(--ink) / .28);
+        box-shadow: 0 1px 2px rgb(var(--ink) / .04), 0 6px 16px -10px rgb(var(--ink) / .16);
       }
       @media (min-width: 1280px) { .top-tools { display: flex; } }
       .top-tool {

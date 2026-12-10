@@ -849,3 +849,25 @@ motion layer.
   rgb(242,245,251) dark text), mobile 390 (menu opens, active
   black pill), zero horizontal overflow everywhere, no page
   errors. Zero long dashes in dist HTML.
+
+## v5t: softer top nav pill bar shadow
+
+- The premium pill container shadow was too strong, the bar looked
+  too popped up / floating. Only the container shadow changed, in
+  src/layouts/Layout.astro `.top-tools`: from `0 1px 2px
+  rgb(var(--ink) / .05), 0 10px 28px -14px rgb(var(--ink) / .28)`
+  to `0 1px 2px rgb(var(--ink) / .04), 0 6px 16px -10px
+  rgb(var(--ink) / .16)`, smaller blur and spread, lower opacity,
+  so the bar sits flatter while still reading as a premium pill.
+  The active black pill and its blue glow shadow are unchanged
+  (`0 6px 16px -6px rgb(var(--accent) / .5), 0 2px 6px
+  rgb(var(--ink) / .18)`), as are the hover lift, centring, header
+  height and mobile pills.
+- Verified in headless Chromium (shot-v5t.mjs, ALL CHECKS PASSED):
+  en 1440 light (container shadow is the new softened value,
+  active black pill with glow, hover lifts, click View moves the
+  active pill with no scroll and hero View Metadata), pt and de at
+  1280 (no overlap, centred), dark mode 1440 (active pill light
+  bg dark text), mobile 390 (menu opens, active black pill), zero
+  horizontal overflow everywhere, no page errors. Zero long dashes
+  in dist HTML.
