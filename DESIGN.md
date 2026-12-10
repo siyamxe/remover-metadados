@@ -1,4 +1,27 @@
-# Metadata Remover, Design System, v5r
+# Metadata Remover, Design System, v5u
+
+## v5u: top nav pill bar shadow decreased again, almost flat
+
+User: "still needs decrese". The v5t softening was not enough, the pill
+container shadow still looked too popped up. Nothing else changed:
+black and light blue #0B4FE3, light mode default, header with only
+three tools centred and no black CTA pill, hero right-side text
+raised, tool heroes just the tool name, 52 pages.
+
+- Before (v5t): `0 1px 2px rgb(var(--ink) / .04), 0 6px 16px -10px
+  rgb(var(--ink) / .16)`.
+- After (v5u), one rule in Layout.astro `.top-tools`: the large
+  shadow is removed entirely, only a faint `0 1px 2px
+  rgb(var(--ink) / .03)` remains plus the hairline border, so the
+  bar sits on the page instead of floating above it. Measured in
+  headless Chromium: computed container shadow is exactly
+  `rgba(10, 10, 12, 0.03) 0px 1px 2px 0px`. The black active pill
+  keeps its own blue glow shadow, hover lift is unchanged.
+- Verification: build 52 pages, zero errors; headless Chromium ALL
+  CHECKS PASSED, 0 page errors, en 1440 light, pt/de 1280, dark
+  mode, mobile 390, nav centred (offset 0), no overlap, zero
+  horizontal overflow, clicking View moves the active black pill,
+  hero becomes "View Metadata", scrollY stays 0.
 
 ## v5r: step tabs, Download text clear of the track edge
 

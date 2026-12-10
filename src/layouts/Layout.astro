@@ -357,7 +357,11 @@ const GTM_ID = 'GTM-MN4R7SQD';
         padding: 4px; border-radius: 9999px;
         background: rgb(var(--card) / 1);
         border: 1px solid rgb(var(--hairline) / 1);
-        box-shadow: 0 1px 2px rgb(var(--ink) / .04), 0 6px 16px -10px rgb(var(--ink) / .16);
+        /* v5u: shadow decreased again, much softer, almost flat: the
+           large 6px/16px shadow is gone entirely, only a faint 1px
+           shadow remains plus the hairline border, so the bar sits
+           on the page instead of floating above it. */
+        box-shadow: 0 1px 2px rgb(var(--ink) / .03);
       }
       @media (min-width: 1280px) { .top-tools { display: flex; } }
       .top-tool {
